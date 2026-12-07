@@ -65,9 +65,20 @@ export function Header({ user, unread = 0 }: { user: PublicUser | null; unread?:
   const immersive = /^\/(learn|kids\/games\/[^/]+|practice\/conversation\/[^/]+|kids\/unit\/[^/]+\/lesson)/.test(pathname ?? '');
 
   useEffect(() => {
-    document.body.style.overflow = open ? 'hidden' : '';
+    if (!open) return;
+    const scrollY = window.scrollY;
+    const { style } = document.body;
+    const prev = { position: style.position, top: style.top, width: style.width, overflow: style.overflow };
+    style.position = 'fixed';
+    style.top = `-${scrollY}px`;
+    style.width = '100%';
+    style.overflow = 'hidden';
     return () => {
-      document.body.style.overflow = '';
+      style.position = prev.position;
+      style.top = prev.top;
+      style.width = prev.width;
+      style.overflow = prev.overflow;
+      window.scrollTo(0, scrollY);
     };
   }, [open]);
 
@@ -177,7 +188,9 @@ export function Header({ user, unread = 0 }: { user: PublicUser | null; unread?:
               </div>
             </form>
 
-            <LanguageSwitcher />
+            <span className="hidden sm:block">
+              <LanguageSwitcher />
+            </span>
 
             {user ? (
               <>
@@ -229,13 +242,13 @@ export function Header({ user, unread = 0 }: { user: PublicUser | null; unread?:
                 <Link href="/login" className="hidden rounded-xl px-3 py-2 text-[13px] font-bold text-navy-900 hover:bg-ink-100 sm:block">
                   {t('nav.login')}
                 </Link>
-                <Link href="/register" className="btn-primary !px-3.5 !py-2 !text-[12.5px]">
+                <Link href="/register" className="btn-primary hidden !px-3.5 !py-2 !text-[12.5px] sm:inline-flex">
                   {t('nav.register')}
                 </Link>
               </>
             )}
 
-            <button type="button" onClick={() => setOpen(true)} className="rounded-lg p-2 text-navy-900 hover:bg-ink-100 lg:hidden" aria-label={t('nav.menu')} aria-expanded={open}>
+            <button type="button" onClick={() => setOpen(true)} className="rounded-lg border border-ink-200 p-2 text-navy-900 hover:bg-ink-100 lg:hidden" aria-label={t('nav.menu')} aria-expanded={open}>
               <Menu className="h-5 w-5" aria-hidden />
             </button>
           </div>
@@ -245,14 +258,14 @@ export function Header({ user, unread = 0 }: { user: PublicUser | null; unread?:
       {open && (
         <div className="fixed inset-0 z-[60] lg:hidden">
           <div className="absolute inset-0 bg-navy-950/40" onClick={() => setOpen(false)} aria-hidden />
-          <div className="absolute inset-y-0 end-0 flex w-[min(92vw,380px)] flex-col bg-white shadow-lift">
+          <div className="absolute inset-y-0 end-0 flex w-[min(92vw,380px)] flex-col overscroll-contain bg-white shadow-lift">
             <div className="flex items-center justify-between border-b border-ink-100 px-4 py-3">
               <Logo locale={locale} compact />
               <button type="button" onClick={() => setOpen(false)} className="rounded-lg p-2 hover:bg-ink-100" aria-label={t('nav.close')}>
                 <X className="h-5 w-5" aria-hidden />
               </button>
             </div>
-            <div className="flex-1 overflow-y-auto px-4 py-4">
+            <div className="flex-1 overflow-y-auto overscroll-contain px-4 py-4">
               <form onSubmit={submitSearch} className="mb-4" role="search">
                 <div className="relative">
                   <Search className="pointer-events-none absolute start-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-400" aria-hidden />
@@ -274,7 +287,7 @@ export function Header({ user, unread = 0 }: { user: PublicUser | null; unread?:
                 ))}
               </nav>
             </div>
-            <div className="border-t border-ink-100 p-4">
+            <div className="border-t border-ink-100 p-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
               {user ? (
                 <div className="space-y-2">
                   <Link href={dashboardHref} className="btn-primary w-full" onClick={() => setOpen(false)}>

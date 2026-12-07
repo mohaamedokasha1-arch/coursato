@@ -100,8 +100,8 @@ async function readRaw(): Promise<string | null> {
   if (binding) {
     try {
       return await binding.get(KV_KEY);
-    } catch {
-      return null;
+    } catch (err) {
+      throw err;
     }
   }
   try {
@@ -157,17 +157,26 @@ export async function ensureDB(seed: (db: LocalDB) => void): Promise<LocalDB> {
   const now = Date.now();
   if (state.data && (!binding || now - state.loadedAt < KV_CACHE_MS)) return state.data;
 
-  const raw = await readRaw();
+  let raw: string | null = null;
+  let readFailed = false;
+  try {
+    raw = await readRaw();
+  } catch {
+    readFailed = true;
+  }
   let data: LocalDB = emptyDB();
   try {
     data = normalize(raw && raw.trim() ? (JSON.parse(raw) as Partial<LocalDB>) : null);
   } catch {
     data = emptyDB();
+    readFailed = true;
   }
   if (!data.seededAt) {
     seed(data);
     data.seededAt = new Date().toISOString();
-    await writeRaw(JSON.stringify(data));
+    // Never overwrite an existing database with seed data: write only when the
+    // key is genuinely absent and the read succeeded.
+    if (!readFailed && raw === null) await writeRaw(JSON.stringify(data));
   }
   state.data = data;
   state.loadedAt = now;
