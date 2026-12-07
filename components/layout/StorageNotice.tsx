@@ -14,7 +14,9 @@ export function StorageNotice({ mode }: { mode: 'local' | 'cloud' | 'kv' }) {
       <div className="container-x flex items-center gap-3 py-2 text-[12px] font-medium text-sun-900">
         <Database className="h-3.5 w-3.5 shrink-0" aria-hidden />
         <p className="flex-1">
-          <span className="font-bold">{t('common.demoMode')}:</span>{' '}
+          <span className="font-bold">
+            {mode === 'kv' ? (locale === 'ar' ? 'تخزين سحابي' : 'Cloud storage') : t('common.demoMode')}:
+          </span>{' '}
           {mode === 'kv'
             ? locale === 'ar'
               ? 'الحسابات والتقدم والشهادات محفوظة في قاعدة بيانات Cloudflare KV بتاعة الموقع.'
