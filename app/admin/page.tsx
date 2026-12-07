@@ -38,7 +38,7 @@ export default async function AdminPage() {
             </p>
           </div>
           <span className="rounded-lg border border-ink-200 bg-white px-3 py-1.5 text-[10.5px] font-bold text-ink-500">
-            {storageMode() === 'local' ? pick(locale, 'Local demo database', 'قاعدة بيانات ديمو محلية') : pick(locale, 'Supabase database', 'قاعدة بيانات Supabase')}
+            {storageMode() === 'kv' ? pick(locale, 'Cloudflare KV database', 'قاعدة بيانات Cloudflare KV') : storageMode() === 'local' ? pick(locale, 'Local demo database', 'قاعدة بيانات ديمو محلية') : pick(locale, 'Supabase database', 'قاعدة بيانات Supabase')}
           </span>
         </header>
 
