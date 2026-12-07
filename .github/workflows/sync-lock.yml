@@ -1,0 +1,35 @@
+name: Sync package-lock.json
+
+# Run this from the Actions tab after changing dependencies in package.json.
+# It regenerates package-lock.json so `npm ci` keeps working.
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Regenerate lockfile
+        run: npm install --package-lock-only --no-audit --no-fund
+
+      - name: Commit if changed
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add package-lock.json
+          if git diff --cached --quiet; then
+            echo "package-lock.json already in sync"
+          else
+            git commit -m "Sync package-lock.json with package.json"
+            git push
+          fi
