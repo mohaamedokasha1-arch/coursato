@@ -172,7 +172,7 @@ export function GameShell({
   return (
     <div className="mx-auto max-w-3xl px-4 py-5">
       <header className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border-2 border-grape-200 bg-white px-4 py-2.5">
-        <p className="flex items-center gap-2 font-kids text-base font-extrabold text-grape-700"><span aria-hidden>{emoji}</span> {locale === 'ar' ? titleAr : title}</p>
+        <h1 className="flex items-center gap-2 font-kids text-base font-extrabold text-grape-700"><span aria-hidden>{emoji}</span> {locale === 'ar' ? titleAr : title}</h1>
         <div className="flex items-center gap-3">
           <span className="flex items-center gap-1 rounded-full bg-sun-100 px-2.5 py-1 font-kids text-sm font-extrabold text-sun-900">
             <Star className="h-4 w-4 fill-sun-500 text-sun-500" aria-hidden /> {score}

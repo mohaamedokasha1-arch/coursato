@@ -98,7 +98,7 @@ export default async function KidsHome() {
         <section className="mt-10 grid gap-4 sm:grid-cols-2">
           <Link href="/kids/games" className="group rounded-3xl border-4 border-white bg-gradient-to-br from-sun-100 to-sun-50 p-6 shadow-kids">
             <span className="text-4xl" aria-hidden>🎮</span>
-            <h2 className="mt-2 font-kids text-xl font-extrabold text-navy-950">{pick(locale, '15 games to play', '١٥ لعبة للعب')}</h2>
+            <h2 className="mt-2 font-kids text-xl font-extrabold text-navy-950">{pick(locale, `${games.length} games to play`, `${games.length} لعبة للعب`)}</h2>
             <p className="font-kids text-[12.5px] font-semibold text-ink-500">{pick(locale, 'Memory, spelling, listening and counting games.', 'ألعاب الذاكرة والتهجئة والاستماع والعد.')}</p>
             <ul className="mt-2 flex flex-wrap gap-1">
               {games.slice(0, 6).map((g) => (

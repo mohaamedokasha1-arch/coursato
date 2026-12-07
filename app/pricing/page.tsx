@@ -14,7 +14,7 @@ const INCLUDED = [
   { en: 'All adult CEFR courses (Pre-A1 → C2)', ar: 'كل دورات CEFR للكبار (Pre-A1 → C2)' },
   { en: 'All 15 specialist courses', ar: 'كل الـ ١٥ دورة المتخصصة' },
   { en: 'Grammar, vocabulary, reading, listening, writing, speaking & pronunciation academies', ar: 'أكاديميات الجرامر والمفردات والقراءة والاستماع والكتابة والمحادثة والنطق' },
-  { en: '25 kids units and 15 games with COCO', ar: '٢٥ وحدة أطفال و١٥ لعبة مع كوكو' },
+  { en: '25 kids units and 16 games with COCO', ar: '٢٥ وحدة أطفال و١٦ لعبة مع كوكو' },
   { en: 'Placement test with real scoring', ar: 'اختبار تحديد مستوى بتصحيح حقيقي' },
   { en: 'XP, streaks, badges and daily missions', ar: 'نقاط وسلاسل وأوسمة ومهام يومية' },
   { en: 'Certificates with PDF download and public verification', ar: 'شهادات مع تحميل PDF وتحقق عام' },

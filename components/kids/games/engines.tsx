@@ -646,6 +646,88 @@ function SpellingGame(api: GameApi) {
   );
 }
 
+/* 16 ── Say It! (speaking practice without a microphone) */
+/**
+ * Deliberately honest: the browser cannot score a child's pronunciation, and we
+ * do not pretend otherwise. The loop is hear → repeat aloud → recognise the
+ * matching meaning. That still builds the hear-say-meaning link, and it works on
+ * a school Chromebook with no mic, no permission prompt and no recording.
+ */
+const SAY_IT_SENTENCES = [
+  { en: 'I have a red ball.', ar: 'عندي كورة حمرا.', emoji: '🔴' },
+  { en: 'She is my sister.', ar: 'دي أختي.', emoji: '👧' },
+  { en: 'I like apples.', ar: 'بحب التفاح.', emoji: '🍎' },
+  { en: 'The cat is sleeping.', ar: 'القطة نايمة.', emoji: '🐱' },
+  { en: 'We go to school by bus.', ar: 'بنروح المدرسة بالباص.', emoji: '🚌' },
+  { en: 'He is eating breakfast.', ar: 'هو بيفطر.', emoji: '🍳' },
+  { en: 'My dog is very happy.', ar: 'كلبي مبسوط جدًا.', emoji: '🐶' },
+  { en: 'It is raining today.', ar: 'الدنيا بتمطر النهاردة.', emoji: '🌧️' },
+];
+
+function SayItGame(api: GameApi) {
+  const { locale } = useI18n();
+  const rounds = useMemo(
+    () =>
+      Array.from({ length: 6 }).map((_, i) => {
+        const seed = i * 29 + 3;
+        const target = SAY_IT_SENTENCES[seed % SAY_IT_SENTENCES.length];
+        const others = SAY_IT_SENTENCES.filter((x) => x.en !== target.en);
+        const options = shuffleOptions(others, seed).slice(0, 3);
+        return { target, options: shuffleOptions([target, ...options], seed + 1) };
+      }),
+    [],
+  );
+  const r = rounds[api.round % rounds.length];
+  const [said, setSaid] = useState(false);
+  useEffect(() => setSaid(false), [api.round]);
+
+  return (
+    <>
+      <Prompt en="Listen, say it out loud, then pick the picture" ar="اسمع، قولها بصوت عالي، وبعدين اختار الصورة" kids />
+      <div className="mt-3 flex flex-col items-center gap-2">
+        <button
+          type="button"
+          onClick={() => {
+            api.say(r.target.en);
+            setSaid(true);
+          }}
+          className="inline-flex items-center gap-2 rounded-full bg-grape-600 px-6 py-3 font-kids text-lg text-white active:scale-95"
+        >
+          <Volume2 className="h-5 w-5" aria-hidden /> {locale === 'ar' ? 'اسمع الجملة' : 'Hear the sentence'}
+        </button>
+        <p className="text-center font-kids text-xl font-extrabold text-navy-950" dir="ltr">“{r.target.en}”</p>
+        <p className="text-center font-kids text-[13px] font-bold text-ink-400">{r.target.ar}</p>
+        {!said && (
+          <p className="mt-1 rounded-full bg-sun-100 px-3 py-1 text-center text-[11px] font-bold text-sun-900">
+            {locale === 'ar' ? 'ابدأ بالسماع الأول 👂' : 'Start by listening 👂'}
+          </p>
+        )}
+      </div>
+
+      {said ? (
+        <>
+          <p className="mt-4 text-center font-kids text-[13px] font-bold text-ink-500">
+            {locale === 'ar' ? 'قولها بصوت عالي ٣ مرات، وبعدين اختار الصورة الصح:' : 'Say it aloud three times, then pick the matching picture:'}
+          </p>
+          <ChoiceGrid
+            options={r.options.map((o) => ({ key: o.emoji, label: o.emoji, sub: locale === 'ar' ? o.ar : undefined }))}
+            onPick={(k) => (k === r.target.emoji ? api.correct() : api.wrong())}
+            cols={2}
+          />
+        </>
+      ) : (
+        <p className="mt-4 text-center text-[11.5px] text-ink-400">{locale === 'ar' ? 'الاختيارات هتظهر بعد ما تسمع.' : 'The picture choices appear after you listen.'}</p>
+      )}
+
+      <p className="mt-3 text-center text-[10px] leading-4 text-ink-300">
+        {locale === 'ar'
+          ? 'التطبيق مايقيسش نطقك — إنت اللي تحكم. اسمع نفسك وقارن بالجملة.'
+          : 'We do not score your pronunciation — you judge it. Listen to yourself and compare with the model.'}
+      </p>
+    </>
+  );
+}
+
 const ENGINES: Record<string, (api: GameApi) => React.ReactNode> = {
   'alphabet-order': AlphabetGame,
   'picture-match': PictureMatchGame,
@@ -662,6 +744,7 @@ const ENGINES: Record<string, (api: GameApi) => React.ReactNode> = {
   'animal-match': AnimalGame,
   'story-comprehension': StoryGame,
   spelling: SpellingGame,
+  'say-it': SayItGame,
 };
 
 const ROUNDS: Record<string, number> = {
@@ -671,6 +754,7 @@ const ROUNDS: Record<string, number> = {
   'story-comprehension': STORY.questions.length,
   'word-puzzle': 6,
   'animal-match': 6,
+  'say-it': 6,
 };
 
 export function GameEngine({

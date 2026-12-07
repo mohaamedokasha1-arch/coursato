@@ -27,10 +27,11 @@ server, not in the cloud.
 | **Grammar Academy** | 32 topics: rule set, worked examples, common mistakes with corrections, and a quiz — every explanation in English *and* Arabic. |
 | **Vocabulary** | 255 words with IPA, syllables, example sentences, categories, spaced-repetition review, dictionary pages and flashcards. |
 | **Reading / Listening** | 11 readings with parallel Arabic text and comprehension questions; 7 listening tracks with transcripts and dictation. |
+| **Search** | One box over the whole corpus — courses, grammar, words, readings, listening, conversations, games, levels, posts — answered by `/api/search` so the index never ships to the browser. |
 | **Writing Studio** | 12 tasks (emails, essays, CV, reports) with a transparent rule-based report: length, sentences, capitals, punctuation, required phrases. It says on the page that it grades structure, not ideas. |
 | **Speaking & Pronunciation** | Branching conversation simulations with written coaching per choice, plus a pronunciation lab using device speech synthesis, syllable breakdown, IPA and a self-assessment rubric. |
 | **Placement test** | 30 weighted questions → CEFR estimate, skill breakdown (grammar / vocabulary / reading / listening) and a recommended course. Labelled an estimate, not a certificate. |
-| **Kids** | 25 units × 5 lessons, 15 games on 10 engines, COCO the owl, no ads, no messaging, guardian-created profiles only. |
+| **Kids** | 25 units × 5 lessons, 16 games on 16 engines (including a speaking game that needs no microphone), COCO the owl, no ads, no messaging, guardian-created profiles only. |
 | **Progress & gamification** | XP with 10 level thresholds, streaks, 12 achievements, daily missions, activity history, weekly goals. |
 | **Certificates** | Auto-issued at 100% course completion. Real PDF (pdf-lib), unique verification ID, public `/verify` lookup, owner-only download. |
 | **Roles** | Student, parent (children + weekly goals + safety), instructor (courses, learners, quiz averages), admin (people, courses, messages, announcements, settings). Every mutation is re-checked server-side. |
@@ -68,7 +69,7 @@ data/                curriculum as typed TS (courses, grammar, vocabulary, kids 
 lib/                 auth, db (local + queries), i18n, search, seo, pdf, utils
 database/schema.sql  optional Postgres schema + RLS
 docs/SUPABASE.md     how to switch storage backends
-tests/run.ts         64-check content, security and SEO suite
+tests/run.ts         67-check content, security and SEO suite
 middleware.ts        edge guard: real 307s for /admin, /instructor, /parent,
                      the adult learner area, and the auth screens
 ```

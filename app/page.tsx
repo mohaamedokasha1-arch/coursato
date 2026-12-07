@@ -39,7 +39,7 @@ const FEATURES = [
   { icon: Headphones, title: 'Listening & Pronunciation', titleAr: 'استماع ونطق', text: 'Dialogues, dictation and syllable-by-syllable pronunciation guides.', href: '/practice/listening' },
   { icon: Mic, title: 'Speaking Practice', titleAr: 'تدريب المحادثة', text: 'Branching conversation simulations with coaching feedback — no AI needed.', href: '/practice/conversation' },
   { icon: PenLine, title: 'Writing Academy', titleAr: 'أكاديمية الكتابة', text: 'Emails, essays, reports and CVs with rule-based feedback and model answers.', href: '/practice/writing' },
-  { icon: Gamepad2, title: '15 Kids Games', titleAr: '١٥ لعبة للأطفال', text: 'Memory, spelling, sorting and listening games that actually work.', href: '/kids/games' },
+  { icon: Gamepad2, title: `${games.length} Kids Games`, titleAr: `${games.length} لعبة للأطفال`, text: 'Memory, spelling, sorting, listening — and a speaking game that needs no microphone.', href: '/kids/games' },
 ];
 
 const STEPS = [

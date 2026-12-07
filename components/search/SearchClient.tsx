@@ -1,13 +1,12 @@
 'use client';
 
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
-import { Clock, Search as SearchIcon, Sparkles, X } from 'lucide-react';
-import { useI18n } from '@/lib/locale-context';
-import { labelFor, searchDocs, type SearchKind } from '@/lib/search';
 import { useRouter } from 'next/navigation';
+import { Clock, Loader2, Search as SearchIcon, Sparkles, X } from 'lucide-react';
+import { useI18n } from '@/lib/locale-context';
+import { labelFor, type SearchHit, type SearchKind, type SearchResponse } from '@/lib/search-kinds';
 
-const KIND_ORDER: SearchKind[] = ['course', 'grammar', 'level', 'vocabulary', 'conversation', 'listening', 'reading', 'writing', 'kids-unit', 'game', 'blog', 'page'];
 const FILTERS: { id: 'all' | SearchKind; en: string; ar: string }[] = [
   { id: 'all', en: 'Everything', ar: 'الكل' },
   { id: 'course', en: 'Courses', ar: 'الدورات' },
@@ -36,7 +35,11 @@ export function SearchClient({ initialQuery = '' }: { initialQuery?: string }) {
   const [q, setQ] = useState(initialQuery);
   const [filter, setFilter] = useState<'all' | SearchKind>('all');
   const [recent, setRecent] = useState<string[]>([]);
+  const [hits, setHits] = useState<SearchHit[]>([]);
+  const [loading, setLoading] = useState(false);
+  const [failed, setFailed] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
+  const abortRef = useRef<AbortController | null>(null);
 
   useEffect(() => {
     inputRef.current?.focus();
@@ -48,28 +51,64 @@ export function SearchClient({ initialQuery = '' }: { initialQuery?: string }) {
     }
   }, []);
 
-  const hits = useMemo(() => searchDocs(q, 200), [q]);
-  const visible = useMemo(
-    () => (filter === 'all' ? hits : hits.filter((h) => h.kind === filter)).slice(0, 60),
-    [hits, filter],
-  );
+  // Debounced query against /api/search. The old version filtered a local array
+  // on every keystroke; the corpus now lives on the server.
+  useEffect(() => {
+    const term = q.trim();
+    abortRef.current?.abort();
+    if (term.length < 2) {
+      setHits([]);
+      setLoading(false);
+      setFailed(false);
+      return;
+    }
+    const controller = new AbortController();
+    abortRef.current = controller;
+    setLoading(true);
+    const timer = setTimeout(async () => {
+      try {
+        const res = await fetch(`/api/search?q=${encodeURIComponent(term)}`, { signal: controller.signal });
+        if (!res.ok) throw new Error(String(res.status));
+        const data = (await res.json()) as SearchResponse;
+        setHits(data.hits);
+        setFailed(false);
+      } catch (err) {
+        if ((err as Error).name !== 'AbortError') {
+          setHits([]);
+          setFailed(true);
+        }
+      } finally {
+        if (!controller.signal.aborted) setLoading(false);
+      }
+    }, 180);
+    return () => {
+      clearTimeout(timer);
+      controller.abort();
+    };
+  }, [q]);
+
   const counts = useMemo(() => {
     const c: Partial<Record<SearchKind, number>> = {};
     for (const h of hits) c[h.kind] = (c[h.kind] ?? 0) + 1;
     return c;
   }, [hits]);
 
-  const commit = (term: string) => {
-    setQ(term);
-    if (term.trim().length < 2) return;
-    try {
-      const next = [term.trim(), ...recent.filter((r) => r !== term.trim())].slice(0, 5);
-      setRecent(next);
-      localStorage.setItem(RECENT_KEY, JSON.stringify(next));
-    } catch {
-      /* storage may be unavailable */
-    }
-  };
+  const visible = useMemo(() => (filter === 'all' ? hits : hits.filter((h) => h.kind === filter)), [hits, filter]);
+
+  const commit = useCallback(
+    (term: string) => {
+      setQ(term);
+      if (term.trim().length < 2) return;
+      try {
+        const next = [term.trim(), ...recent.filter((r) => r !== term.trim())].slice(0, 5);
+        setRecent(next);
+        localStorage.setItem(RECENT_KEY, JSON.stringify(next));
+      } catch {
+        /* storage may be unavailable */
+      }
+    },
+    [recent],
+  );
 
   const clearRecent = () => {
     setRecent([]);
@@ -80,6 +119,9 @@ export function SearchClient({ initialQuery = '' }: { initialQuery?: string }) {
     }
   };
 
+  const term = q.trim();
+  const showing = term.length >= 2;
+
   return (
     <div>
       <form
@@ -87,7 +129,7 @@ export function SearchClient({ initialQuery = '' }: { initialQuery?: string }) {
         onSubmit={(e) => {
           e.preventDefault();
           commit(q);
-          if (q.trim().length >= 2) router.replace(`/search?q=${encodeURIComponent(q.trim())}`);
+          if (term.length >= 2) router.replace(`/search?q=${encodeURIComponent(term)}`);
         }}
         className="relative"
       >
@@ -115,7 +157,7 @@ export function SearchClient({ initialQuery = '' }: { initialQuery?: string }) {
         )}
       </form>
 
-      {q.trim().length < 2 ? (
+      {!showing ? (
         <div className="mt-6 grid gap-4 sm:grid-cols-2">
           <div className="card p-4">
             <p className="text-[10.5px] font-extrabold uppercase tracking-wider text-ink-400">{locale === 'ar' ? 'اقتراحات' : 'Try searching for'}</p>
@@ -172,15 +214,20 @@ export function SearchClient({ initialQuery = '' }: { initialQuery?: string }) {
             })}
           </div>
 
-          <p className="mt-4 text-[11.5px] font-semibold text-ink-400" role="status">
-            {hits.length === 0
-              ? locale === 'ar' ? `مفيش نتايج لـ «${q}».` : `No results for “${q}”.`
-              : locale === 'ar'
-                ? `${hits.length} نتيجة لـ «${q}» — بتعرض ${visible.length}.`
-                : `${hits.length} result${hits.length === 1 ? '' : 's'} for “${q}” — showing ${visible.length}.`}
+          <p className="mt-4 flex items-center gap-1.5 text-[11.5px] font-semibold text-ink-400" role="status" aria-live="polite">
+            {loading && <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden />}
+            {failed
+              ? locale === 'ar' ? 'تعذر تحميل النتايج. جرّب تاني.' : 'Could not load results. Try again.'
+              : loading && hits.length === 0
+                ? locale === 'ar' ? 'بندور…' : 'Searching…'
+                : hits.length === 0
+                  ? locale === 'ar' ? `مفيش نتايج لـ «${q}».` : `No results for “${q}”.`
+                  : locale === 'ar'
+                    ? `${hits.length} نتيجة لـ «${q}» — بتعرض ${visible.length}.`
+                    : `${hits.length} result${hits.length === 1 ? '' : 's'} for “${q}” — showing ${visible.length}.`}
           </p>
 
-          {hits.length === 0 ? (
+          {!loading && hits.length === 0 ? (
             <div className="card mt-3 p-8 text-center">
               <SearchIcon className="mx-auto h-8 w-8 text-ink-300" aria-hidden />
               <h2 className="mt-2 font-display text-lg font-extrabold text-navy-950">{locale === 'ar' ? 'جرّب كلمة أوسع' : 'Try a broader word'}</h2>
@@ -216,20 +263,14 @@ export function SearchClient({ initialQuery = '' }: { initialQuery?: string }) {
             </ul>
           )}
 
-          {visible.length === 60 && hits.length > 60 && (
+          {!loading && hits.length > 0 && visible.length < hits.length && (
             <p className="mt-3 flex items-center justify-center gap-1.5 text-[11px] text-ink-400">
               <Sparkles className="h-3.5 w-3.5" aria-hidden />
-              {locale === 'ar' ? 'بنعرض أفضل ٦٠ نتيجة. حدد كلمة أدق أو صفّي بالتصنيف.' : 'Showing the top 60. Add a word or pick a category to narrow down.'}
+              {locale === 'ar' ? 'صفّي بالتصنيف فوق عشان تشوف الباقي.' : 'Pick a category above to see the rest.'}
             </p>
           )}
         </>
       )}
-
-      <div className="mt-8 grid gap-2 sm:grid-cols-3" aria-hidden>
-        {KIND_ORDER.slice(0, 3).map((k) => (
-          <div key={k} className="rounded-xl bg-ink-50 p-3 text-[10.5px] font-semibold text-ink-400">{labelFor(k, locale)}</div>
-        ))}
-      </div>
     </div>
   );
 }

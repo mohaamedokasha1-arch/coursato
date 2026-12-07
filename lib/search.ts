@@ -1,4 +1,8 @@
-import type { CEFR, Locale } from '@/lib/types';
+import type { CEFR } from '@/lib/types';
+import type { SearchKind } from '@/lib/search-kinds';
+
+export type { SearchKind } from '@/lib/search-kinds';
+export { KIND_LABEL, labelFor } from '@/lib/search-kinds';
 import { grammarTopics } from '@/data/grammar';
 import { courses } from '@/data/courses';
 import { readingMaterials } from '@/data/reading';
@@ -11,8 +15,7 @@ import { games } from '@/data/games';
 import { levelGuides } from '@/data/levels';
 import { blogPosts } from '@/data/blog';
 
-export type SearchKind = 'course' | 'grammar' | 'vocabulary' | 'reading' | 'listening' | 'conversation' | 'writing' | 'kids-unit' | 'game' | 'level' | 'blog' | 'page';
-
+/** A document in the search corpus. Built once at module load, server-side. */
 export type SearchDoc = {
   id: string;
   kind: SearchKind;
@@ -26,21 +29,6 @@ export type SearchDoc = {
 };
 
 export type SearchHit = SearchDoc & { score: number };
-
-export const KIND_LABEL: Record<SearchKind, { en: string; ar: string }> = {
-  course: { en: 'Course', ar: 'دورة' },
-  grammar: { en: 'Grammar', ar: 'جرامر' },
-  vocabulary: { en: 'Word', ar: 'كلمة' },
-  reading: { en: 'Reading', ar: 'قراءة' },
-  listening: { en: 'Listening', ar: 'استماع' },
-  conversation: { en: 'Conversation', ar: 'محادثة' },
-  writing: { en: 'Writing', ar: 'كتابة' },
-  'kids-unit': { en: 'Kids unit', ar: 'وحدة أطفال' },
-  game: { en: 'Game', ar: 'لعبة' },
-  level: { en: 'Level guide', ar: 'دليل مستوى' },
-  blog: { en: 'Blog', ar: 'مدونة' },
-  page: { en: 'Page', ar: 'صفحة' },
-};
 
 /** Static navigation entries that deserve to be findable. */
 const PAGES: SearchDoc[] = [
@@ -165,8 +153,4 @@ export function searchDocs(query: string, limit = 40): SearchHit[] {
   }
 
   return hits.sort((a, b) => b.score - a.score || a.title.localeCompare(b.title)).slice(0, limit);
-}
-
-export function labelFor(kind: SearchKind, locale: Locale): string {
-  return KIND_LABEL[kind][locale];
 }

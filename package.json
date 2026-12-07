@@ -10,7 +10,9 @@
     "lint": "next lint",
     "typecheck": "tsc --noEmit",
     "test": "tsx tests/run.ts",
-    "seed:demo": "tsx scripts/seed-demo.ts"
+    "seed:demo": "tsx scripts/seed-demo.ts",
+    "a11y": "node scripts/a11y-audit.mjs",
+    "a11y:prod": "node scripts/a11y-audit.mjs http://localhost:3000"
   },
   "dependencies": {
     "@fontsource-variable/baloo-2": "^5.3.1",

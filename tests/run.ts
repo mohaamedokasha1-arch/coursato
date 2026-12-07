@@ -134,10 +134,57 @@ test('kids units have five lessons each and a non-empty quiz', () => {
   }
 });
 
+test('every game engine has a renderer and every renderer has a game', () => {
+  const enginesSrc = read('components/kids/games/engines.tsx');
+  const registry = /const ENGINES: Record<string, \(api: GameApi\) => React\.ReactNode> = \{([\s\S]*?)\n\};/.exec(enginesSrc);
+  assert(registry, 'ENGINES registry not found');
+  // Keys may be quoted ('say-it':) or bare identifiers (memory:).
+  const implemented = new Set([...registry[1].matchAll(/^\s*'?([a-z-]+)'?:/gm)].map((m) => m[1]));
+  const declared = new Set(games.map((g) => g.engine as string));
+  eq([...declared].filter((e) => !implemented.has(e)), [], 'games reference engines with no renderer');
+  eq([...implemented].filter((e) => !declared.has(e)), [], 'renderers exist for no game');
+  // The union type in lib/types must list exactly the same set.
+  const types = read('lib/types.ts');
+  const union = /engine: ([^;]+);/.exec(types);
+  assert(union, 'GameDef.engine union not found');
+  const typed = new Set([...union[1].matchAll(/'([a-z-]+)'/g)].map((m) => m[1]));
+  eq([...declared].filter((e) => !typed.has(e)), [], 'games use engines missing from the GameDef union');
+  eq([...typed].filter((e) => !declared.has(e)), [], 'GameDef union lists engines no game uses');
+});
+
+test('the speaking game works without a microphone', () => {
+  const src = read('components/kids/games/engines.tsx');
+  const sayIt = src.slice(src.indexOf('function SayItGame'));
+  assert(sayIt.length > 0, 'SayItGame not found');
+  const body = sayIt.slice(0, sayIt.indexOf('const ENGINES'));
+  assert(!/getUserMedia|MediaRecorder/.test(body), 'the speaking game must not require mic permission');
+  assert(/api\.say\(/.test(body), 'it should play the model sentence');
+  assert(/does not score your pronunciation|مايقيسش نطقك/.test(body), 'it must state that pronunciation is not scored');
+});
+
 test('game slugs are unique and engines are known', () => {
   eq(dupes(games.map((g) => g.slug)), [], 'duplicate game slugs');
   const engines = new Set(games.map((g) => g.engine));
   assert(engines.size >= 8, `only ${engines.size} distinct game engines`);
+});
+
+test('marketing copy never hardcodes a stale curriculum count', () => {
+  // Adding the 16th game left five pages claiming "15 games". Counts must come
+  // from the data arrays; this guard fails the moment a page drifts again.
+  const files = ['app/page.tsx', 'app/kids/page.tsx', 'app/courses/page.tsx', 'app/adults/page.tsx', 'app/pricing/page.tsx', 'lib/i18n.ts'];
+  const stale: string[] = [];
+  const wrong = [
+    { n: games.length, words: ['15 games', '15 Kids', 'Fifteen real games', '١٥ لعبة'] },
+    { n: kidsUnits.length, words: ['24 units', '٢٤ وحدة'] },
+    { n: grammarTopics.length, words: ['30 grammar topics', '٣٠ موضوع'] },
+  ];
+  for (const file of files) {
+    const src = read(file);
+    for (const { n, words } of wrong) {
+      for (const w of words) if (src.includes(w) && String(n) !== w.match(/\d+/)?.[0]) stale.push(`${file}: "${w}" but data has ${n}`);
+    }
+  }
+  eq(stale, [], 'hardcoded counts have drifted from the data');
 });
 
 test('blog, reading, listening, conversation and writing slugs are unique', () => {
@@ -324,6 +371,26 @@ test('search finds things in English and Arabic', () => {
   eq(searchDocs('a'), [], 'single character should not search');
 });
 
+test('the search corpus never ships to the browser', () => {
+  // /search used to import lib/search.ts directly, which pulled 255 words and every
+  // course into the client bundle (98 kB of page JS). The index now lives behind
+  // /api/search; the client may only import the label/kind module.
+  const client = read('components/search/SearchClient.tsx');
+  assert(/'use client'/.test(client), 'SearchClient should be a client component');
+  assert(!/@\/lib\/search'/.test(client), 'client must not import lib/search (it carries the whole corpus)');
+  assert(/@\/lib\/search-kinds'/.test(client), 'client should import the data-free kinds module');
+  assert(/\/api\/search\?q=/.test(client), 'client must query the search API');
+
+  const kinds = read('lib/search-kinds.ts');
+  assert(!/@\/data\//.test(kinds), 'search-kinds must not import curriculum data');
+  assert(!/from 'node:/.test(kinds), 'search-kinds must stay environment-agnostic');
+
+  const route = read('app/api/search/route.ts');
+  assert(/searchDocs/.test(route), 'API route must use the shared ranking function');
+  assert(/Cache-Control/.test(route), 'search responses should be cacheable');
+  assert(/slice\(0, 120\)/.test(route), 'query must be length-capped');
+});
+
 test('search ranks the exact title first', () => {
   const hits = searchDocs('present perfect');
   assert(hits.length > 0, 'no hits');
@@ -508,6 +575,22 @@ test('every public page exists and exports metadata', () => {
     const src = readFileSync(file, 'utf8');
     assert(/export const metadata|export async function generateMetadata/.test(src), `app/${route}/page.tsx has no metadata`);
   }
+});
+
+test('the accessibility audit exists and covers every public page', () => {
+  const audit = read('scripts/a11y-audit.mjs');
+  assert(/export/.test(audit) || /const check = /.test(audit) || /function check\(/.test(audit), 'audit should define a reusable check()');
+  for (const rule of ['aria-label', '<img', '<input', '<h1', 'lang', 'dir']) {
+    assert(audit.includes(rule), `audit missing the ${rule} rule`);
+  }
+  // The audit scans each page in both locales, which is how RTL regressions are caught.
+  assert(/courseno_locale=ar/.test(audit), 'audit must re-check pages in Arabic');
+  for (const path of ['/kids/games/say-it', '/practice/writing/formal-email', '/levels/a2', '/blog/']) {
+    assert(audit.includes(path), `audit does not cover ${path}`);
+  }
+  // One h1 per page is a hard rule; the kids game shell used to render its title in a <p>.
+  const shell = read('components/kids/games/GameShell.tsx');
+  assert(/<h1[^>]*font-kids/.test(shell), 'game shell title must be the page <h1>');
 });
 
 test('special app files exist', () => {

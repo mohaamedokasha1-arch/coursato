@@ -4,6 +4,7 @@ import { PageHeader, Stat } from '@/components/ui';
 import { Coco } from '@/components/brand/Coco';
 import { adultCourses } from '@/data/courses';
 import { kidsUnits } from '@/data/kids-units';
+import { games } from '@/data/games';
 import { serverLocale, pick } from '@/lib/server-locale';
 import { pageMeta } from '@/lib/seo';
 
@@ -127,7 +128,7 @@ export default async function AdultsPage() {
           <Coco className="h-20 w-20 shrink-0" mood="happy" />
           <div className="flex-1">
             <h2 className="font-display text-lg font-extrabold text-navy-950">{pick(locale, 'Learning with a child?', 'بتتعلم مع طفل؟')}</h2>
-            <p className="text-[12.5px] leading-5 text-ink-500">{pick(locale, `The same account can hold a parent-supervised kids profile with ${kidsUnits.length} units and 15 games.`, `نفس الحساب يقدر يشيل ملف طفل بإشراف ولي الأمر فيه ${kidsUnits.length} وحدة و١٥ لعبة.`)}</p>
+            <p className="text-[12.5px] leading-5 text-ink-500">{pick(locale, `The same account can hold a parent-supervised kids profile with ${kidsUnits.length} units and ${games.length} games.`, `نفس الحساب يقدر يشيل ملف طفل بإشراف ولي الأمر فيه ${kidsUnits.length} وحدة و${games.length} لعبة.`)}</p>
           </div>
           <Link href="/kids" className="btn-secondary shrink-0">{pick(locale, 'Open the Kids world', 'افتح عالم الأطفال')}</Link>
         </div>

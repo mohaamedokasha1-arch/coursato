@@ -1,6 +1,8 @@
 import { PageHeader } from '@/components/ui';
 import { Catalogue } from '@/components/courses/Catalogue';
 import { getAllCourses } from '@/lib/db/queries';
+import { games } from '@/data/games';
+import { kidsUnits } from '@/data/kids-units';
 import { serverLocale, pick } from '@/lib/server-locale';
 import { pageMeta } from '@/lib/seo';
 
@@ -33,7 +35,7 @@ export default async function CoursesPage() {
             <span className="text-3xl" aria-hidden>🦉</span>
             <div>
               <h2 className="font-display text-lg font-extrabold text-navy-950">{pick(locale, 'Learning with a little one?', 'بتتعلم مع طفل صغير؟')}</h2>
-              <p className="text-[12.5px] text-ink-500">{pick(locale, 'COURSENO Kids has 25 units, 15 games and a parent dashboard.', 'كورسينو كيدز فيه ٢٥ وحدة و١٥ لعبة ولوحة متابعة لولي الأمر.')}</p>
+              <p className="text-[12.5px] text-ink-500">{pick(locale, `COURSENO Kids has ${kidsUnits.length} units, ${games.length} games and a parent dashboard.`, `كورسينو كيدز فيه ${kidsUnits.length} وحدة و${games.length} لعبة ولوحة متابعة لولي الأمر.`)}</p>
             </div>
           </div>
           <a href="/kids" className="btn-secondary mt-3 sm:mt-0">{pick(locale, 'Visit the Kids world', 'ادخل عالم الأطفال')}</a>

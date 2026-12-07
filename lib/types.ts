@@ -284,7 +284,7 @@ export type GameDef = {
   emoji: string;
   description: string;
   descriptionAr: string;
-  engine: 'alphabet-order' | 'picture-match' | 'word-match' | 'memory' | 'missing-letters' | 'listen-choose' | 'word-puzzle' | 'drag-drop' | 'sentence-build' | 'vocab-challenge' | 'color-match' | 'number-count' | 'animal-match' | 'story-comprehension' | 'spelling';
+  engine: 'alphabet-order' | 'picture-match' | 'word-match' | 'memory' | 'missing-letters' | 'listen-choose' | 'word-puzzle' | 'drag-drop' | 'sentence-build' | 'vocab-challenge' | 'color-match' | 'number-count' | 'animal-match' | 'story-comprehension' | 'spelling' | 'say-it';
   unitTags: string[];
   ageGroup: string;
 };
