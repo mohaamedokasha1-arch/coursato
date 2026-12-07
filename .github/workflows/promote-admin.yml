@@ -23,5 +23,9 @@ jobs:
         run: |
           npm i -g wrangler@4
           wrangler kv key get --namespace-id=$KV_ID --remote "$KV_KEY" > /tmp/db.json
-          node -e "const fs=require('fs');const d=JSON.parse(fs.readFileSync('/tmp/db.json','utf8'));const u=d.users.find(x=>x.email===process.env.ADMIN_EMAIL);if(!u){console.error('user not found');process.exit(1)}u.role='admin';fs.writeFileSync('/tmp/db.json',JSON.stringify(d));console.log('promoted',u.id)"
+          wc -c /tmp/db.json
+          node -e "const fs=require('fs');const d=JSON.parse(fs.readFileSync('/tmp/db.json','utf8'));const u=d.users.find(x=>x.email===process.env.ADMIN_EMAIL);if(!u){console.error('user not found');process.exit(1)}console.log('before role =',u.role);u.role='admin';fs.writeFileSync('/tmp/db.json',JSON.stringify(d));console.log('set admin for',u.id)"
           wrangler kv key put --namespace-id=$KV_ID --remote "$KV_KEY" --path /tmp/db.json
+          sleep 5
+          wrangler kv key get --namespace-id=$KV_ID --remote "$KV_KEY" > /tmp/verify.json
+          node -e "const fs=require('fs');const d=JSON.parse(fs.readFileSync('/tmp/verify.json','utf8'));const u=d.users.find(x=>x.email===process.env.ADMIN_EMAIL);console.log('after role =',u&&u.role)"
