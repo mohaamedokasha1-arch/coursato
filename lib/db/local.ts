@@ -19,7 +19,7 @@ import type { LocalDB } from '@/lib/types';
 const DB_FILE_NAME = 'courseno.json';
 const KV_KEY = 'courseno/db.json';
 /** How long a Cloudflare KV read is reused before asking KV again. */
-const KV_CACHE_MS = 3000;
+const KV_CACHE_MS = 0;
 
 type KVLike = {
   get(key: string): Promise<string | null>;
@@ -40,22 +40,31 @@ const g = globalThis as typeof globalThis & {
 if (!g.__coursenoDb) g.__coursenoDb = { data: null, loadedAt: 0, queue: Promise.resolve() };
 const state = g.__coursenoDb!;
 
-let backendResolved = false;
 let kv: KVLike | null = null;
 
-/** Resolve the Cloudflare KV binding once. Returns null on a plain Node host. */
+/**
+ * Resolve the Cloudflare KV binding. A miss is never cached: the binding only
+ * exists inside a request scope, so resolving outside one must not poison the
+ * binding for later requests. In production (COURSENO_STORAGE=kv) a missing
+ * binding is a hard error rather than a silent fallback to local files, which
+ * would give every isolate its own private database.
+ */
 async function resolveKV(): Promise<KVLike | null> {
-  if (backendResolved) return kv;
-  backendResolved = true;
+  if (kv) return kv;
+  const mod = (await import('@opennextjs/cloudflare')) as unknown as {
+    getCloudflareContext?: (opts?: { async?: boolean }) =>
+      | Promise<{ env?: Record<string, unknown> }>
+      | { env?: Record<string, unknown> };
+  };
   try {
-    const mod = (await import('@opennextjs/cloudflare')) as unknown as {
-      getCloudflareContext?: (opts?: { async?: boolean }) => { env?: Record<string, unknown> };
-    };
-    const ctx = mod.getCloudflareContext?.({ async: false });
+    const ctx = await Promise.resolve(mod.getCloudflareContext?.({ async: true }));
     const binding = ctx?.env?.COURSENO_KV;
-    kv = binding ? (binding as KVLike) : null;
+    if (binding) kv = binding as KVLike;
   } catch {
-    kv = null;
+    /* not inside a Cloudflare request scope */
+  }
+  if (!kv && process.env.COURSENO_STORAGE === 'kv') {
+    throw new Error('COURSENO_KV binding unavailable in this context; refusing to use local file storage.');
   }
   return kv;
 }
