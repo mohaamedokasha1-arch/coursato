@@ -1,0 +1,20 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "courseno",
+  "main": ".open-next/worker.js",
+  "compatibility_date": "2026-11-15",
+  "compatibility_flags": ["nodejs_compat"],
+  "assets": {
+    "directory": ".open-next/assets",
+    "binding": "ASSETS"
+  },
+  "kv_namespaces": [
+    {
+      "binding": "COURSENO_KV",
+      "id": "2c5b0f7a433746ad91911df7d0b0bd06"
+    }
+  ],
+  "observability": {
+    "enabled": true
+  }
+}
