@@ -12,7 +12,9 @@
     "test": "tsx tests/run.ts",
     "seed:demo": "tsx scripts/seed-demo.ts",
     "a11y": "node scripts/a11y-audit.mjs",
-    "a11y:prod": "node scripts/a11y-audit.mjs http://localhost:3000"
+    "a11y:prod": "node scripts/a11y-audit.mjs http://localhost:3000",
+    "deploy": "opennextjs-cloudflare build && opennextjs-cloudflare deploy",
+    "preview": "opennextjs-cloudflare build && opennextjs-cloudflare preview"
   },
   "dependencies": {
     "@fontsource-variable/baloo-2": "^5.3.1",
@@ -26,6 +28,7 @@
     "zod": "3.24.1"
   },
   "devDependencies": {
+    "@opennextjs/cloudflare": "^1.20.20",
     "@types/node": "22.10.2",
     "@types/react": "19.0.2",
     "@types/react-dom": "19.0.2",
@@ -33,6 +36,7 @@
     "postcss": "8.4.49",
     "tailwindcss": "3.4.19",
     "tsx": "4.19.2",
-    "typescript": "5.7.2"
+    "typescript": "5.7.2",
+    "wrangler": "^4.171.1"
   }
 }
