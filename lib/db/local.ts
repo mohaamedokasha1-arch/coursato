@@ -146,7 +146,8 @@ export function isCloudConfigured() {
   );
 }
 
-export function storageMode(): 'cloud' | 'local' {
+export function storageMode(): 'cloud' | 'local' | 'kv' {
+  if (process.env.COURSENO_STORAGE === 'kv') return 'kv';
   return isCloudConfigured() ? 'cloud' : 'local';
 }
 
