@@ -1,0 +1,67 @@
+@import '@fontsource-variable/plus-jakarta-sans/index.css';
+@import '@fontsource-variable/cairo/index.css';
+@import '@fontsource-variable/baloo-2/index.css';
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --font-sans: 'Plus Jakarta Sans Variable', 'Cairo Variable', system-ui, sans-serif;
+  --font-display: 'Plus Jakarta Sans Variable', 'Cairo Variable', system-ui, sans-serif;
+  --font-arabic: 'Cairo Variable', 'Plus Jakarta Sans Variable', sans-serif;
+  --font-kids: 'Baloo 2 Variable', 'Plus Jakarta Sans Variable', 'Cairo Variable', sans-serif;
+}
+
+@layer base {
+  html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+  body {
+    @apply bg-white text-ink-800 antialiased;
+    font-family: var(--font-sans);
+    overflow-x: hidden;
+  }
+  html[dir='rtl'] body { font-family: var(--font-arabic); }
+  html[dir='rtl'] .font-display { font-family: var(--font-arabic); }
+  h1, h2, h3, h4 { @apply font-display tracking-tight text-navy-900; text-wrap: balance; }
+  p { text-wrap: pretty; }
+  ::selection { @apply bg-royal-200 text-navy-900; }
+  :focus-visible { @apply outline-none ring-2 ring-royal-500 ring-offset-2 ring-offset-white; }
+  input, textarea, select, button { font: inherit; }
+}
+
+@layer components {
+  .container-x { @apply mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8; }
+  .btn { @apply inline-flex select-none items-center justify-center gap-2 rounded-xl px-5 py-3 text-sm font-semibold transition focus-visible:ring-2 focus-visible:ring-royal-500 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50; }
+  .btn-primary { @apply btn bg-royal-600 text-white shadow-sm hover:bg-royal-700 active:bg-royal-800; }
+  .btn-navy { @apply btn bg-navy-900 text-white shadow-sm hover:bg-navy-800; }
+  .btn-secondary { @apply btn border border-ink-200 bg-white text-navy-900 hover:border-ink-300 hover:bg-ink-50; }
+  .btn-ghost { @apply btn text-navy-800 hover:bg-ink-100; }
+  .btn-sun { @apply btn bg-sun-300 text-navy-950 shadow-sm hover:bg-sun-400; }
+  .btn-kids { @apply btn rounded-2xl px-6 py-4 text-base font-extrabold shadow-kids transition active:translate-y-1 active:shadow-none; }
+  .card { @apply rounded-2xl border border-ink-200/70 bg-white shadow-card; }
+  .card-hover { @apply card transition duration-200 hover:-translate-y-0.5 hover:border-ink-300 hover:shadow-lift; }
+  .badge { @apply inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold; }
+  .input { @apply w-full rounded-xl border border-ink-200 bg-white px-4 py-3 text-sm text-navy-900 placeholder:text-ink-400 focus:border-royal-400 focus:outline-none focus:ring-4 focus:ring-royal-100; }
+  .label { @apply mb-1.5 block text-sm font-semibold text-navy-800; }
+  .field-error { @apply mt-1.5 text-xs font-medium text-coral-600; }
+  .section { @apply py-16 sm:py-20 lg:py-24; }
+  .eyebrow { @apply text-xs font-extrabold uppercase tracking-[0.18em] text-royal-600; }
+  .prose-lesson { @apply text-[15px] leading-8 text-ink-700; }
+  .prose-lesson p { @apply my-3; }
+  .kcard { @apply rounded-3xl border-4 border-white bg-white/90 shadow-kids; }
+  .kids-title { font-family: var(--font-kids); @apply tracking-normal; }
+  .scrollbar-none { scrollbar-width: none; -ms-overflow-style: none; }
+  .scrollbar-none::-webkit-scrollbar { display: none; }
+  .skip-link { @apply sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-lg focus:bg-navy-900 focus:px-4 focus:py-2 focus:text-white; }
+  .dir-ltr { direction: ltr; }
+}
+
+@layer utilities {
+  .bg-grid { background-image: radial-gradient(rgba(59,102,251,.10) 1px, transparent 1px); background-size: 22px 22px; }
+  .text-shadow-kids { text-shadow: 0 2px 0 rgba(20,39,68,.12); }
+  .mask-fade-r { mask-image: linear-gradient(to right, black 80%, transparent); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
+}

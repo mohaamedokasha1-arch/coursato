@@ -1,0 +1,18 @@
+node_modules
+.next
+out
+build
+.env
+.env.local
+.env*.local
+.data
+!/.env.example
+*.tsbuildinfo
+next-env.d.ts
+.DS_Store
+npm-debug.log*
+coverage
+
+# Local artifacts (NOT /data — that is the curriculum source directory)
+*.log
+tsconfig.tsbuildinfo
