@@ -1,36 +1,64 @@
-import fs from 'node:fs';
-import path from 'node:path';
 import crypto from 'node:crypto';
 import type { LocalDB } from '@/lib/types';
 
 /**
- * Local JSON demo database.
+ * JSON document database.
  *
- * COURSENO boots with zero configuration. When Supabase environment
- * variables are absent, the app runs in "Local demo mode": all accounts,
- * progress, certificates and content live in ./.data/courseno.json.
+ * The app boots with zero configuration. All accounts, progress, certificates
+ * and content live in one JSON document. Where that document is stored depends
+ * on the host:
  *
- * This is intentionally a single small module with an async mutex so the
- * rest of the app never cares which storage backend is active. Server-side
- * only. See database/schema.sql + docs/SUPABASE.md for the cloud schema.
+ *   - Cloudflare KV (binding COURSENO_KV) when deployed to Cloudflare Workers.
+ *   - ./.data/courseno.json on any Node host.
+ *
+ * This is intentionally a single small module with an async mutex so the rest
+ * of the app never cares which backend is active. Server-side only. See
+ * database/schema.sql + docs/SUPABASE.md for the cloud SQL schema.
  */
 
-const DATA_DIR = process.env.COURSENO_DATA_DIR
-  ? path.resolve(process.cwd(), process.env.COURSENO_DATA_DIR)
-  : path.join(process.cwd(), '.data');
-const DB_FILE = path.join(DATA_DIR, 'courseno.json');
+const DB_FILE_NAME = 'courseno.json';
+const KV_KEY = 'courseno/db.json';
+/** How long a Cloudflare KV read is reused before asking KV again. */
+const KV_CACHE_MS = 3000;
+
+type KVLike = {
+  get(key: string): Promise<string | null>;
+  put(key: string, value: string): Promise<void>;
+};
 
 declare global {
   // eslint-disable-next-line no-var
-  var __coursenoDb: { data: LocalDB | null; queue: Promise<unknown> } | undefined;
+  var __coursenoDb:
+    | { data: LocalDB | null; loadedAt: number; queue: Promise<unknown> }
+    | undefined;
 }
 
 const g = globalThis as typeof globalThis & {
-  __coursenoDb?: { data: LocalDB | null; queue: Promise<unknown> };
+  __coursenoDb?: { data: LocalDB | null; loadedAt: number; queue: Promise<unknown> };
 };
 
-if (!g.__coursenoDb) g.__coursenoDb = { data: null, queue: Promise.resolve() };
+if (!g.__coursenoDb) g.__coursenoDb = { data: null, loadedAt: 0, queue: Promise.resolve() };
 const state = g.__coursenoDb!;
+
+let backendResolved = false;
+let kv: KVLike | null = null;
+
+/** Resolve the Cloudflare KV binding once. Returns null on a plain Node host. */
+async function resolveKV(): Promise<KVLike | null> {
+  if (backendResolved) return kv;
+  backendResolved = true;
+  try {
+    const mod = (await import('@opennextjs/cloudflare')) as unknown as {
+      getCloudflareContext?: (opts?: { async?: boolean }) => { env?: Record<string, unknown> };
+    };
+    const ctx = mod.getCloudflareContext?.({ async: false });
+    const binding = ctx?.env?.COURSENO_KV;
+    kv = binding ? (binding as KVLike) : null;
+  } catch {
+    kv = null;
+  }
+  return kv;
+}
 
 const emptyDB = (): LocalDB => ({
   version: 1,
@@ -58,23 +86,58 @@ const emptyDB = (): LocalDB => ({
   },
 });
 
-function readFileSync(): LocalDB {
+function normalize(parsed: Partial<LocalDB> | null): LocalDB {
+  if (!parsed || typeof parsed !== 'object') return emptyDB();
+  return {
+    ...emptyDB(),
+    ...parsed,
+    settings: { ...emptyDB().settings, ...(parsed.settings ?? {}) },
+  } as LocalDB;
+}
+
+async function readRaw(): Promise<string | null> {
+  const binding = await resolveKV();
+  if (binding) {
+    try {
+      return await binding.get(KV_KEY);
+    } catch {
+      return null;
+    }
+  }
   try {
-    if (!fs.existsSync(DB_FILE)) return emptyDB();
-    const raw = fs.readFileSync(DB_FILE, 'utf8');
-    if (!raw.trim()) return emptyDB();
-    const parsed = JSON.parse(raw) as LocalDB;
-    return { ...emptyDB(), ...parsed, settings: { ...emptyDB().settings, ...parsed.settings } };
+    const [{ default: fs }, { default: path }] = await Promise.all([
+      import('node:fs'),
+      import('node:path'),
+    ]);
+    const dir = process.env.COURSENO_DATA_DIR
+      ? path.resolve(process.cwd(), process.env.COURSENO_DATA_DIR)
+      : path.join(process.cwd(), '.data');
+    const file = path.join(dir, DB_FILE_NAME);
+    if (!fs.existsSync(file)) return null;
+    return fs.readFileSync(file, 'utf8');
   } catch {
-    return emptyDB();
+    return null;
   }
 }
 
-function writeFileSync(data: LocalDB) {
-  fs.mkdirSync(DATA_DIR, { recursive: true });
-  const tmp = `${DB_FILE}.${process.pid}.tmp`;
-  fs.writeFileSync(tmp, JSON.stringify(data, null, 2), 'utf8');
-  fs.renameSync(tmp, DB_FILE);
+async function writeRaw(raw: string): Promise<void> {
+  const binding = await resolveKV();
+  if (binding) {
+    await binding.put(KV_KEY, raw);
+    return;
+  }
+  const [{ default: fs }, { default: path }] = await Promise.all([
+    import('node:fs'),
+    import('node:path'),
+  ]);
+  const dir = process.env.COURSENO_DATA_DIR
+    ? path.resolve(process.cwd(), process.env.COURSENO_DATA_DIR)
+    : path.join(process.cwd(), '.data');
+  fs.mkdirSync(dir, { recursive: true });
+  const file = path.join(dir, DB_FILE_NAME);
+  const tmp = `${file}.${process.pid}.tmp`;
+  fs.writeFileSync(tmp, raw, 'utf8');
+  fs.renameSync(tmp, file);
 }
 
 export function isCloudConfigured() {
@@ -87,16 +150,26 @@ export function storageMode(): 'cloud' | 'local' {
   return isCloudConfigured() ? 'cloud' : 'local';
 }
 
-/** Ensure the database exists and has seed content. Runs once per process. */
+/** Ensure the database exists and has seed content. */
 export async function ensureDB(seed: (db: LocalDB) => void): Promise<LocalDB> {
-  if (state.data) return state.data;
-  const data = readFileSync();
+  const binding = await resolveKV();
+  const now = Date.now();
+  if (state.data && (!binding || now - state.loadedAt < KV_CACHE_MS)) return state.data;
+
+  const raw = await readRaw();
+  let data: LocalDB = emptyDB();
+  try {
+    data = normalize(raw && raw.trim() ? (JSON.parse(raw) as Partial<LocalDB>) : null);
+  } catch {
+    data = emptyDB();
+  }
   if (!data.seededAt) {
     seed(data);
     data.seededAt = new Date().toISOString();
-    writeFileSync(data);
+    await writeRaw(JSON.stringify(data));
   }
   state.data = data;
+  state.loadedAt = now;
   return data;
 }
 
@@ -113,9 +186,12 @@ export async function transact<T>(
   fn: (db: LocalDB) => T | Promise<T>,
 ): Promise<T> {
   const run = async () => {
+    state.data = null;
+    state.loadedAt = 0;
     const db = await ensureDB(seed);
     const result = await fn(db);
-    writeFileSync(db);
+    await writeRaw(JSON.stringify(db));
+    state.loadedAt = Date.now();
     return result;
   };
   const next = state.queue.then(run, run);
