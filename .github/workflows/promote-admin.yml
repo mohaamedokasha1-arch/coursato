@@ -1,4 +1,4 @@
-# Promote a user to admin in the KV database (run marker 2)
+# Promote a user to admin in the KV database (run marker 3)
 name: Promote admin
 on:
   push:
