@@ -1,0 +1,31 @@
+name: KV diagnostics
+on:
+  push:
+    paths:
+      - .github/workflows/kvdiag.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  diag:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: List KV keys
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: 47d1763e82faf682a27b0fd789051902
+          KV_ID: 2c5b0f7a433746ad91911df7d0b0bd06
+        run: |
+          npm i -g wrangler@4
+          echo "--- keys ---"
+          wrangler kv key list --namespace-id=$KV_ID --remote
+          echo "--- db.json size ---"
+          wrangler kv key get --namespace-id=$KV_ID --remote courseno/db.json > /tmp/db.json || echo "get failed"
+          wc -c /tmp/db.json
+          node -e "const fs=require('fs');try{const d=JSON.parse(fs.readFileSync('/tmp/db.json','utf8'));console.log('users:',d.users.map(u=>u.email+' '+u.role).join(', '))}catch(e){console.log('parse error',e.message)}"
