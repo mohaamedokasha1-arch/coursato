@@ -6,6 +6,7 @@ import { Check, RotateCcw, Volume2, X, ChevronLeft, ChevronRight, Save } from 'l
 import type { VocabWord } from '@/lib/types';
 import { useI18n } from '@/lib/locale-context';
 import { cn } from '@/lib/utils';
+import { speak as speakText } from '@/lib/audio';
 
 type Props = {
   words: VocabWord[];
@@ -17,16 +18,7 @@ type Props = {
 };
 
 function speak(text: string) {
-  if (typeof window === 'undefined' || !('speechSynthesis' in window)) return;
-  try {
-    window.speechSynthesis.cancel();
-    const u = new SpeechSynthesisUtterance(text);
-    u.lang = 'en-GB';
-    u.rate = 0.85;
-    window.speechSynthesis.speak(u);
-  } catch {
-    /* ignore */
-  }
+  return speakText(text, { lang: 'en-GB', rate: 0.85 });
 }
 
 export function Flashcards({ words, known = [], signedIn = false, tone = 'adult', title }: Props) {

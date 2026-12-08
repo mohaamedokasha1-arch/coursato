@@ -5,19 +5,10 @@ import { ArrowRight, Check, RotateCcw, Star, Volume2, Languages, Lightbulb, X } 
 import type { ConversationScenario } from '@/lib/types';
 import { useI18n } from '@/lib/locale-context';
 import { cn } from '@/lib/utils';
+import { speak as speakText } from '@/lib/audio';
 
 function speak(text: string, rate = 0.92) {
-  if (typeof window === 'undefined' || !('speechSynthesis' in window)) return false;
-  try {
-    window.speechSynthesis.cancel();
-    const u = new SpeechSynthesisUtterance(text);
-    u.lang = 'en-GB';
-    u.rate = rate;
-    window.speechSynthesis.speak(u);
-    return true;
-  } catch {
-    return false;
-  }
+  return speakText(text, { lang: 'en-GB', rate });
 }
 
 type LogEntry = { turnId: string; speaker: string; line: string; lineAr: string; quality?: 'great' | 'ok' | 'poor'; feedback?: string; feedbackAr?: string; chosen?: string; chosenAr?: string };

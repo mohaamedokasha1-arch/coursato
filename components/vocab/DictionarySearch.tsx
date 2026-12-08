@@ -4,6 +4,7 @@ import { useMemo, useState } from 'react';
 import { Search, Volume2 } from 'lucide-react';
 import { useI18n } from '@/lib/locale-context';
 import { cn } from '@/lib/utils';
+import { speak as speakText } from '@/lib/audio';
 
 type Word = {
   id: string;
@@ -21,16 +22,7 @@ type Word = {
 };
 
 function speak(text: string) {
-  if (typeof window === 'undefined' || !('speechSynthesis' in window)) return;
-  try {
-    window.speechSynthesis.cancel();
-    const u = new SpeechSynthesisUtterance(text);
-    u.lang = 'en-GB';
-    u.rate = 0.85;
-    window.speechSynthesis.speak(u);
-  } catch {
-    /* ignore */
-  }
+  return speakText(text, { lang: 'en-GB', rate: 0.9 });
 }
 
 export function DictionarySearch({ words }: { words: Word[] }) {

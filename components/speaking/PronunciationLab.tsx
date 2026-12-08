@@ -4,22 +4,13 @@ import { useState } from 'react';
 import { Volume2, Info } from 'lucide-react';
 import { useI18n } from '@/lib/locale-context';
 import { cn } from '@/lib/utils';
+import { speak as speakText } from '@/lib/audio';
 
 type Sound = { sound: string; tip: string; tipAr: string; words: string[] };
 type Word = { en: string; ipa?: string; ar: string };
 
 function speak(text: string, rate = 0.8) {
-  if (typeof window === 'undefined' || !('speechSynthesis' in window)) return false;
-  try {
-    window.speechSynthesis.cancel();
-    const u = new SpeechSynthesisUtterance(text);
-    u.lang = 'en-GB';
-    u.rate = rate;
-    window.speechSynthesis.speak(u);
-    return true;
-  } catch {
-    return false;
-  }
+  return speakText(text, { lang: 'en-GB', rate });
 }
 
 function syllables(word: string) {

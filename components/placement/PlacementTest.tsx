@@ -7,18 +7,10 @@ import { placementQuestions } from '@/data/placement';
 import { useI18n } from '@/lib/locale-context';
 import { cn, levelLabel, pct } from '@/lib/utils';
 import type { PlacementComputation } from '@/lib/placement';
+import { speak as speakText } from '@/lib/audio';
 
 function speak(text: string, rate = 0.85) {
-  if (typeof window === 'undefined' || !('speechSynthesis' in window)) return;
-  try {
-    window.speechSynthesis.cancel();
-    const u = new SpeechSynthesisUtterance(text);
-    u.lang = 'en-GB';
-    u.rate = rate;
-    window.speechSynthesis.speak(u);
-  } catch {
-    /* ignore */
-  }
+  return speakText(text, { lang: 'en-GB', rate });
 }
 
 type Phase = 'intro' | 'test' | 'result';

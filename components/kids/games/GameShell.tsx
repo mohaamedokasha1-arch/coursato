@@ -6,6 +6,7 @@ import type { ReactNode } from 'react';
 import { useRouter } from 'next/navigation';
 import { useI18n } from '@/lib/locale-context';
 import { cn, shuffle } from '@/lib/utils';
+import { speak as speakText } from '@/lib/audio';
 
 export type GameApi = {
   round: number;
@@ -19,18 +20,7 @@ export type GameApi = {
 };
 
 export function speakKids(text: string, rate = 0.8) {
-  if (typeof window === 'undefined' || !('speechSynthesis' in window)) return false;
-  try {
-    window.speechSynthesis.cancel();
-    const u = new SpeechSynthesisUtterance(text);
-    u.lang = 'en-GB';
-    u.rate = rate;
-    u.pitch = 1.1;
-    window.speechSynthesis.speak(u);
-    return true;
-  } catch {
-    return false;
-  }
+  return speakText(text, { lang: 'en-GB', rate, pitch: 1.1 });
 }
 
 export function shuffleOptions<T>(arr: T[], seed = Date.now()): T[] {

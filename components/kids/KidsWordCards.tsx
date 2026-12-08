@@ -4,21 +4,12 @@ import { useState } from 'react';
 import { Volume2, Check } from 'lucide-react';
 import { useI18n } from '@/lib/locale-context';
 import { cn } from '@/lib/utils';
+import { speak as speakText } from '@/lib/audio';
 
 type W = { id: string; en: string; ar: string; emoji?: string; example: string };
 
 function speakKids(text: string) {
-  if (typeof window === 'undefined' || !('speechSynthesis' in window)) return;
-  try {
-    window.speechSynthesis.cancel();
-    const u = new SpeechSynthesisUtterance(text);
-    u.lang = 'en-GB';
-    u.rate = 0.78;
-    u.pitch = 1.12;
-    window.speechSynthesis.speak(u);
-  } catch {
-    /* ignore */
-  }
+  return speakText(text, { lang: 'en-GB', rate: 0.82, pitch: 1.1 });
 }
 
 export function KidsWordCards({ words }: { words: W[] }) {

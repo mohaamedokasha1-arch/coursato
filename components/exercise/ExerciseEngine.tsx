@@ -6,6 +6,7 @@ import type { Question } from '@/lib/types';
 import { isAnswerCorrect, shuffle } from '@/lib/utils';
 import { useI18n } from '@/lib/locale-context';
 import { cn } from '@/lib/utils';
+import { speak as speakText } from '@/lib/audio';
 
 type Props = {
   questions: Question[];
@@ -22,19 +23,7 @@ type Props = {
 };
 
 function speak(text: string) {
-  if (typeof window === 'undefined' || !('speechSynthesis' in window)) return;
-  try {
-    window.speechSynthesis.cancel();
-    const u = new SpeechSynthesisUtterance(text);
-    u.lang = 'en-GB';
-    u.rate = 0.86;
-    const voices = window.speechSynthesis.getVoices();
-    const en = voices.find((v) => /en-GB/i.test(v.lang)) || voices.find((v) => /^en/i.test(v.lang));
-    if (en) u.voice = en;
-    window.speechSynthesis.speak(u);
-  } catch {
-    /* SpeechSynthesis unsupported — transcript is always available. */
-  }
+  return speakText(text, { lang: 'en-GB', rate: 0.88 });
 }
 
 export function ExerciseEngine({ questions, title, onFinish, quizKind, quizRefId, tone = 'adult', passMark = 70 }: Props) {

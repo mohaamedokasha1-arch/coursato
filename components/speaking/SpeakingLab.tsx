@@ -4,20 +4,12 @@ import { useEffect, useRef, useState } from 'react';
 import { Circle, Download, Mic, MicOff, Play, Square, Volume2 } from 'lucide-react';
 import { useI18n } from '@/lib/locale-context';
 import { cn } from '@/lib/utils';
+import { speak as speakText } from '@/lib/audio';
 
 type RecState = 'idle' | 'requesting' | 'recording' | 'recorded' | 'denied' | 'unsupported';
 
 function speak(text: string) {
-  if (typeof window === 'undefined' || !('speechSynthesis' in window)) return;
-  try {
-    window.speechSynthesis.cancel();
-    const u = new SpeechSynthesisUtterance(text);
-    u.lang = 'en-GB';
-    u.rate = 0.9;
-    window.speechSynthesis.speak(u);
-  } catch {
-    /* ignore */
-  }
+  return speakText(text, { lang: 'en-GB', rate: 0.9 });
 }
 
 const RUBRIC = [
