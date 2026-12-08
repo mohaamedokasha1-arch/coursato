@@ -1,0 +1,150 @@
+name: Audio module
+on:
+  push:
+    paths:
+      - .github/workflows/audio.yml
+
+permissions:
+  contents: write
+
+jobs:
+  audio:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Write lib/audio.ts
+        run: |
+          mkdir -p lib
+          cat > lib/audio.ts <<'TSEOF'
+          'use client';
+
+          /**
+           * One place for speech playback across the app.
+           *
+           * Every component used to call `speechSynthesis` with its own copy of the same
+           * twenty lines, which meant a silent failure wherever voices had not loaded yet.
+           * This module is the single entry point:
+           *
+           *   speak(text, opts)  - queue an utterance, returns false when no speech engine
+           *                        exists so the caller can show the text instead
+           *   stopSpeaking()     - cancel anything playing
+           *   ttsAvailable()     - whether this browser can speak at all
+           *
+           * A component that gets `false` must show the text to the learner; sound is never
+           * the only way to use an exercise.
+           */
+
+          export type SpeakOptions = {
+            lang?: string;
+            rate?: number;
+            pitch?: number;
+            volume?: number;
+            onEnd?: () => void;
+          };
+
+          function synth(): SpeechSynthesis | null {
+            if (typeof window === 'undefined' || !('speechSynthesis' in window)) return null;
+            try {
+              return window.speechSynthesis;
+            } catch {
+              return null;
+            }
+          }
+
+          export function ttsAvailable(): boolean {
+            return synth() !== null;
+          }
+
+          export function stopSpeaking(): void {
+            const s = synth();
+            if (!s) return;
+            try {
+              s.cancel();
+            } catch {
+              /* ignore */
+            }
+          }
+
+          /** Queue `text` for speech. Returns false when the browser cannot speak. */
+          export function speak(text: string, opts: SpeakOptions = {}): boolean {
+            const s = synth();
+            const body = text?.trim();
+            if (!s || !body) return false;
+            try {
+              s.cancel();
+              const u = new SpeechSynthesisUtterance(body);
+              u.lang = opts.lang ?? 'en-GB';
+              u.rate = opts.rate ?? 0.9;
+              if (opts.pitch !== undefined) u.pitch = opts.pitch;
+              if (opts.volume !== undefined) u.volume = opts.volume;
+              if (opts.onEnd) u.onend = () => opts.onEnd?.();
+              try {
+                const want = u.lang.slice(0, 2).toLowerCase();
+                const voice = s.getVoices().find((v) => v.lang?.toLowerCase().startsWith(want));
+                if (voice) u.voice = voice;
+              } catch {
+                /* ignore */
+              }
+              s.speak(u);
+              return true;
+            } catch {
+              return false;
+            }
+          }
+          TSEOF
+      - name: Point components at the shared module
+        run: |
+          python3 - <<'PYEOF'
+          import re, sys
+
+          IMPORT = "import { speak as speakText } from '@/lib/audio';"
+
+          files = {
+           'components/vocab/Flashcards.tsx': ('speak', "function speak(text: string) {\n  return speakText(text, { lang: 'en-GB', rate: 0.85 });\n}"),
+           'components/vocab/DictionarySearch.tsx': ('speak', "function speak(text: string) {\n  return speakText(text, { lang: 'en-GB', rate: 0.9 });\n}"),
+           'components/app/VocabReviewPanel.tsx': ('speak', "function speak(text: string) {\n  return speakText(text, { lang: 'en-GB', rate: 0.9 });\n}"),
+           'components/kids/games/GameShell.tsx': ('speakKids', "export function speakKids(text: string, rate = 0.8) {\n  return speakText(text, { lang: 'en-GB', rate, pitch: 1.1 });\n}"),
+           'components/kids/KidsWordCards.tsx': ('speakKids', "function speakKids(text: string) {\n  return speakText(text, { lang: 'en-GB', rate: 0.82, pitch: 1.1 });\n}"),
+           'components/conversation/ConversationSim.tsx': ('speak', "function speak(text: string, rate = 0.92) {\n  return speakText(text, { lang: 'en-GB', rate });\n}"),
+           'components/placement/PlacementTest.tsx': ('speak', "function speak(text: string, rate = 0.85) {\n  return speakText(text, { lang: 'en-GB', rate });\n}"),
+           'components/speaking/PronunciationLab.tsx': ('speak', "function speak(text: string, rate = 0.8) {\n  return speakText(text, { lang: 'en-GB', rate });\n}"),
+           'components/speaking/SpeakingLab.tsx': ('speak', "function speak(text: string) {\n  return speakText(text, { lang: 'en-GB', rate: 0.9 });\n}"),
+           'components/exercise/ExerciseEngine.tsx': ('speak', "function speak(text: string) {\n  return speakText(text, { lang: 'en-GB', rate: 0.88 });\n}"),
+          }
+
+          def find_block(s, name):
+              m = re.search(r'^(export )?function %s\(' % re.escape(name), s, re.M)
+              if not m: return None
+              i = s.index('{', m.start())
+              depth = 0
+              j = i
+              while j < len(s):
+                  if s[j] == '{': depth += 1
+                  elif s[j] == '}':
+                      depth -= 1
+                      if depth == 0: return (m.start(), j + 1)
+                  j += 1
+              return None
+
+          for path, (name, repl) in files.items():
+              s = open(path, encoding='utf-8').read()
+              block = find_block(s, name)
+              if not block:
+                  print('NO BLOCK', path); sys.exit(1)
+              a, b = block
+              s = s[:a] + repl + s[b:]
+              if IMPORT not in s:
+                  lines = s.split('\n')
+                  last = max(i for i, l in enumerate(lines) if l.startswith('import '))
+                  lines.insert(last + 1, IMPORT)
+                  s = '\n'.join(lines)
+              open(path, 'w', encoding='utf-8').write(s)
+              print('patched', path)
+          PYEOF
+      - name: Commit and push
+        run: |
+          git config user.name courseno-bot
+          git config user.email bot@courseno.app
+          git add -A
+          git commit -m "Add shared audio module and route component speech through it" || echo "no changes"
+          git push
