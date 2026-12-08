@@ -5,6 +5,7 @@ import { Eye, EyeOff, Pause, Play, RotateCcw, Volume2 } from 'lucide-react';
 import type { ListeningTrack } from '@/lib/types';
 import { useI18n } from '@/lib/locale-context';
 import { cn } from '@/lib/utils';
+import { speak as speakText } from '@/lib/audio';
 
 type Props = {
   track: Pick<ListeningTrack, 'title' | 'titleAr' | 'lines' | 'transcriptNote' | 'kind'>;
@@ -55,15 +56,8 @@ export function ListeningPlayer({ track, hideTranscript = false }: Props) {
       setError('');
       const selected = voices.find((v) => v.name === voiceName);
       track.lines.forEach((line) => {
-        const u = new SpeechSynthesisUtterance(`${line.speaker === 'Narrator' || line.speaker === 'Announcement' || line.speaker === 'Dictation' ? '' : line.speaker + ' says: '}${line.text}`);
-        u.lang = selected?.lang ?? 'en-GB';
-        if (selected) u.voice = selected;
-        u.rate = rate;
-        u.onerror = () => setError(locale === 'ar' ? 'تعذر تشغيل الصوت على الجهاز ده.' : 'Audio could not play on this device.');
-        u.onend = () => {
-          window.speechSynthesis.paused;
-        };
-        window.speechSynthesis.speak(u);
+        const ok = speakText(line.text, { lang: selected?.lang ?? 'en-GB', rate });
+        if (!ok) setError(locale === 'ar' ? 'الصوت مش متاح على الجهاز ده، النص تحت جاهز للقراءة.' : 'Audio is not available on this device; the transcript below is ready to read.');
       });
       setPlaying(true);
       const total = track.lines.reduce((a, l) => a + l.text.split(' ').length, 0);

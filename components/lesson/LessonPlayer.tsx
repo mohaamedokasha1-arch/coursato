@@ -11,6 +11,7 @@ import { SpeakingLab } from '@/components/speaking/SpeakingLab';
 import { useI18n } from '@/lib/locale-context';
 import { cn, levelLabel } from '@/lib/utils';
 import type { WritingTask, ListeningTrack } from '@/lib/types';
+import { speak as speakText } from '@/lib/audio';
 
 export type LessonPlayerProps = {
   courseId: string;
@@ -59,18 +60,7 @@ export function LessonPlayer(props: LessonPlayerProps) {
   const hasSpeaking = lesson.kind === 'speaking';
   const practiceCount = hasWriting || hasSpeaking ? 1 : questions.length;
 
-  const speak = (text: string) => {
-    if (typeof window === 'undefined' || !('speechSynthesis' in window)) return;
-    try {
-      window.speechSynthesis.cancel();
-      const u = new SpeechSynthesisUtterance(text);
-      u.lang = 'en-GB';
-      u.rate = 0.88;
-      window.speechSynthesis.speak(u);
-    } catch {
-      /* ignore */
-    }
-  };
+  const speak = (text: string) => speakText(text, { lang: 'en-GB', rate: 0.88 });
 
   const complete = async (score?: number, total?: number) => {
     setSaving(true);
