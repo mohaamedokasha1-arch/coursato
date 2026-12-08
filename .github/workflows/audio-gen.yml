@@ -131,11 +131,13 @@ jobs:
           if __name__ == '__main__':
               main()
           PYEOF
-      - name: Install Piper and a voice
+      - name: Install Piper, ffmpeg and a voice
         run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg
+          ffmpeg -version > /dev/null && echo "ffmpeg ready"
           python3 -m pip install --quiet piper-tts
           python3 -m piper.download_voices en_US-amy-medium --data-dir /tmp/piper-voices
-          ffmpeg -version | head -1
       - name: Generate clips
         env:
           PIPER_MODEL: /tmp/piper-voices/en_US-amy-medium.onnx
