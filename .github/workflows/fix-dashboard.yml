@@ -1,0 +1,28 @@
+name: Fix blank dashboard
+on:
+  push:
+    paths:
+      - .github/workflows/fix-dashboard.yml
+
+permissions:
+  contents: write
+
+jobs:
+  fix:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Apply patch
+        env:
+          PATCH_B64: cCA9ICdhcHAvKGFwcCkvbGF5b3V0LnRzeCcKcyA9IG9wZW4ocCkucmVhZCgpCm9sZCA9ICIgIGlmICh1c2VyLnJvbGUgPT09ICdhZG1pbicpIHJlZGlyZWN0KCcvYWRtaW4nKTtcbiIKYXNzZXJ0IG9sZCBpbiBzLCAnYWRtaW4gcmVkaXJlY3QgbWlzc2luZycKcyA9IHMucmVwbGFjZShvbGQsICcnKQpvcGVuKHAsICd3Jykud3JpdGUocykKcHJpbnQoJ2xheW91dCBvaycpCgpwID0gJ2FwcC8oYXBwKS9kYXNoYm9hcmQvcGFnZS50c3gnCnMgPSBvcGVuKHApLnJlYWQoKQpvbGQgPSAiaW1wb3J0IExpbmsgZnJvbSAnbmV4dC9saW5rJzsiCm5ldyA9ICJpbXBvcnQgTGluayBmcm9tICduZXh0L2xpbmsnO1xuaW1wb3J0IHsgcmVkaXJlY3QgfSBmcm9tICduZXh0L25hdmlnYXRpb24nOyIKYXNzZXJ0IG9sZCBpbiBzLCAnbGluayBpbXBvcnQgbWlzc2luZycKcyA9IHMucmVwbGFjZShvbGQsIG5ldywgMSkKb2xkID0gIiAgaWYgKCF1c2VyKSByZXR1cm4gbnVsbDsiCm5ldyA9ICIgIGlmICghdXNlcikgcmVkaXJlY3QoJy9sb2dpbj9uZXh0PS9kYXNoYm9hcmQnKTsiCmFzc2VydCBvbGQgaW4gcywgJ251bGwgcmV0dXJuIG1pc3NpbmcnCnMgPSBzLnJlcGxhY2Uob2xkLCBuZXcsIDEpCm9wZW4ocCwgJ3cnKS53cml0ZShzKQpwcmludCgnZGFzaGJvYXJkIG9rJykKCnAgPSAnYXBwLyhhcHApL2Vycm9yLnRzeCcKY29udGVudCA9ICIiIid1c2UgY2xpZW50JzsKCmltcG9ydCB7IHVzZUVmZmVjdCB9IGZyb20gJ3JlYWN0JzsKCmV4cG9ydCBkZWZhdWx0IGZ1bmN0aW9uIEFwcEVycm9yKHsgZXJyb3IsIHJlc2V0IH06IHsgZXJyb3I6IEVycm9yICYgeyBkaWdlc3Q/OiBzdHJpbmcgfTsgcmVzZXQ6ICgpID0+IHZvaWQgfSkgewogIHVzZUVmZmVjdCgoKSA9PiB7CiAgICBjb25zb2xlLmVycm9yKGVycm9yKTsKICB9LCBbZXJyb3JdKTsKCiAgcmV0dXJuICgKICAgIDxkaXYgY2xhc3NOYW1lPSJteC1hdXRvIG1heC13LXhsIHB4LTQgcHktMTYgdGV4dC1jZW50ZXIiPgogICAgICA8aDEgY2xhc3NOYW1lPSJmb250LWRpc3BsYXkgdGV4dC0yeGwgZm9udC1leHRyYWJvbGQgdGV4dC1uYXZ5LTk1MCI+2K3YtdmE2Kog2YXYtNmD2YTYqSDZgdmKINiq2K3ZhdmK2YQg2KfZhNi12YHYrdipPC9oMT4KICAgICAgPHAgY2xhc3NOYW1lPSJtdC0yIHRleHQtWzEzcHhdIHRleHQtaW5rLTUwMCI+U29tZXRoaW5nIHdlbnQgd3Jvbmcgd2hpbGUgbG9hZGluZyB0aGlzIHBhZ2UuPC9wPgogICAgICA8cCBjbGFzc05hbWU9Im10LTEgdGV4dC1bMTJweF0gdGV4dC1pbmstNDAwIj7YrNix2ZHYqCDYqtit2K/ZitirINin2YTYtdmB2K3YqdiMINmI2YTZiCDYp9mE2YXYtNmD2YTYqSDZg9mF2YTYqiDYp9ix2KzYuSDZhNmE2LHYptmK2LPZitipLjwvcD4KICAgICAgPGRpdiBjbGFzc05hbWU9Im10LTUgZmxleCBmbGV4LXdyYXAganVzdGlmeS1jZW50ZXIgZ2FwLTIiPgogICAgICAgIDxidXR0b24gdHlwZT0iYnV0dG9uIiBvbkNsaWNrPXsoKSA9PiByZXNldCgpfSBjbGFzc05hbWU9ImJ0bi1wcmltYXJ5Ij7Yrdin2YjZhCDYqtin2YbZiiAvIFRyeSBhZ2FpbjwvYnV0dG9uPgogICAgICAgIDxhIGhyZWY9Ii8iIGNsYXNzTmFtZT0iYnRuLXNlY29uZGFyeSI+2KfZhNix2KbZitiz2YrYqSAvIEhvbWU8L2E+CiAgICAgIDwvZGl2PgogICAgPC9kaXY+CiAgKTsKfQoiIiIKb3BlbihwLCAndycpLndyaXRlKGNvbnRlbnQpCnByaW50KCdlcnJvciBib3VuZGFyeSBvaycpCg==
+        run: |
+          echo "$PATCH_B64" | base64 -d > /tmp/patch5.py
+          python3 /tmp/patch5.py
+      - name: Commit and push
+        run: |
+          git config user.name courseno-bot
+          git config user.email bot@courseno.app
+          git add -A
+          git commit -m "Dashboard never renders blank: redirect anonymous users, let admins open it, show an error state" || echo "no changes"
+          git pull --rebase --autostash origin main
+          git push
