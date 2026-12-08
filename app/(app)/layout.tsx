@@ -13,7 +13,6 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
   if (!user) redirect('/login?next=/dashboard');
   if (user.role === 'parent') redirect('/parent');
   if (user.role === 'instructor') redirect('/instructor');
-  if (user.role === 'admin') redirect('/admin');
   if (user.audience === 'kids') redirect('/kids');
 
   return (

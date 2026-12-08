@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { redirect } from 'next/navigation';
 import { ArrowRight, BookOpen, Clock, Flame, Star, Target, Trophy, Zap } from 'lucide-react';
 import { EmptyState, ProgressBar } from '@/components/ui';
 import { MissionsPanel } from '@/components/app/MissionsPanel';
@@ -13,7 +14,7 @@ export const metadata = pageMeta({ title: 'Dashboard', description: 'Your COURSE
 export default async function DashboardPage() {
   const locale = await serverLocale();
   const user = await currentUser();
-  if (!user) return null;
+  if (!user) redirect('/login?next=/dashboard');
   const data = await dashboardData(user.id);
   const { stats, progress } = data;
   const next = data.nextLessons[0];
