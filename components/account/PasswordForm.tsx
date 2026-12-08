@@ -30,10 +30,22 @@ export function PasswordForm() {
       });
       const data = await res.json();
       if (!res.ok) {
-        setError(data.error ?? 'Could not change the password.');
+        // Localise from the API's stable code; fall back to its English text.
+        const localised: Record<string, [string, string]> = {
+          WRONG_CURRENT_PASSWORD: ['Your current password is incorrect.', 'كلمة السر الحالية مش صح.'],
+          WEAK_PASSWORD: [
+            `Password needs: ${(data.issues ?? []).join(', ')}`,
+            `كلمة السر محتاجة: ${(data.issueCodes ?? [])
+              .map((c: string) => ({ length: '٨ حروف على الأقل', letter: 'حرف واحد على الأقل', number: 'رقم واحد على الأقل' })[c] ?? c)
+              .join('، ')}`,
+          ],
+          ACCOUNT_MISSING: ['Account not found.', 'الحساب مش موجود.'],
+        };
+        const pair = localised[data.code as string];
+        setError(pair ? pair[locale === 'ar' ? 1 : 0] : (data.error ?? 'Could not change the password.'));
         return;
       }
-      setMsg(data.message ?? 'Password changed.');
+      setMsg(locale === 'ar' ? 'تم تغيير كلمة السر.' : (data.message ?? 'Password changed.'));
       setCurrent('');
       setNext('');
       setConfirm('');
@@ -66,7 +78,7 @@ export function PasswordForm() {
       <button type="submit" disabled={busy} className="btn-secondary mt-4 !py-2 !text-[12px]">
         {busy ? <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden /> : null} {t('common.save')}
       </button>
-      <p className="mt-2 text-[10px] text-ink-400">{locale === 'ar' ? 'كلمات السر بتتخزن مشفرة بـ scrypt — مفيش نص صريح.' : 'Passwords are stored as scrypt hashes — never plaintext.'}</p>
+      <p className="mt-2 text-[11px] text-ink-400">{locale === 'ar' ? 'كلمات السر بتتخزن مشفرة بـ scrypt — مفيش نص صريح.' : 'Passwords are stored as scrypt hashes — never plaintext.'}</p>
     </form>
   );
 }

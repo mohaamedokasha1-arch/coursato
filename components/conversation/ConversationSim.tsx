@@ -27,6 +27,12 @@ export function ConversationSim({ scenario }: { scenario: ConversationScenario }
 
   const turn = useMemo(() => scenario.turns.find((t) => t.id === turnId), [scenario, turnId]);
 
+  /** Choices of the turn the learner is answering, kept for `proceed()` so the
+   *  handler never reads a stale `turn` closure. */
+  const lastChoicesRef = useRef(turn?.choices);
+  if (turn?.choices) lastChoicesRef.current = turn.choices;
+  const lastChoices = lastChoicesRef.current;
+
   useEffect(() => {
     if (!turn) return;
     setLog((prev) => (prev.some((l) => l.turnId === turn.id) ? prev : [...prev, { turnId: turn.id, speaker: turn.speaker, line: turn.line, lineAr: turn.lineAr }]));
@@ -68,12 +74,13 @@ export function ConversationSim({ scenario }: { scenario: ConversationScenario }
   const choose = (i: number) => {
     if (!turn?.choices || selected !== null) return;
     const c = turn.choices[i];
+    const turnId = turn.id;
     setSelected(i);
     setScore((s) => ({ ...s, [c.quality]: s[c.quality] + 1 }));
     setLog((prev) => [
       ...prev,
       {
-        turnId: `${turn.id}-choice`,
+        turnId: `${turnId}-choice`,
         speaker: locale === 'ar' ? 'إنت' : 'You',
         line: c.text,
         lineAr: c.textAr,
@@ -86,8 +93,11 @@ export function ConversationSim({ scenario }: { scenario: ConversationScenario }
   };
 
   const proceed = () => {
-    if (!turn?.choices || selected === null) return;
-    const c = turn.choices[selected];
+    // Read the picked choice from state, not from `turn`: the closure can be
+    // one render behind and threw "Cannot read properties of undefined".
+    if (selected === null || !lastChoices?.length) return;
+    const c = lastChoices[selected];
+    if (!c) return;
     setSelected(null);
     if (c.next === 'end' || !scenario.turns.some((t) => t.id === c.next)) {
       finish();

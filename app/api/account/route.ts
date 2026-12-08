@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
-import { hashPassword, passwordIssues, verifyPassword } from '@/lib/auth';
+import { hashPassword, passwordIssueCodes, passwordIssues, verifyPassword } from '@/lib/auth';
 import { currentUser } from '@/lib/db/queries';
 import { tx } from '@/lib/db/local';
 import { seedDatabase } from '@/lib/db/seed';
@@ -73,7 +73,10 @@ export async function POST(req: Request) {
   }
 
   const issues = passwordIssues(d.next);
-  if (issues.length) return NextResponse.json({ error: `Password needs: ${issues.join(', ')}` }, { status: 400 });
+  const issueCodes = passwordIssueCodes(d.next);
+  // Stable code + English detail: the client localises from the code so an
+  // Arabic learner never receives an English-only error.
+  if (issues.length) return NextResponse.json({ error: `Password needs: ${issues.join(', ')}`, code: 'WEAK_PASSWORD', issues, issueCodes }, { status: 400 });
 
   const updated = await tx(seedDatabase, (db) => {
     const u = db.users.find((x) => x.id === user.id);
@@ -82,7 +85,7 @@ export async function POST(req: Request) {
     u.passwordHash = hashPassword(d.next);
     return 'ok' as const;
   });
-  if (updated === 'missing') return NextResponse.json({ error: 'Account not found.' }, { status: 404 });
-  if (updated === 'wrong') return NextResponse.json({ error: 'Your current password is incorrect.' }, { status: 400 });
-  return NextResponse.json({ ok: true, message: 'Password changed.' });
+  if (updated === 'missing') return NextResponse.json({ error: 'Account not found.', code: 'ACCOUNT_MISSING' }, { status: 404 });
+  if (updated === 'wrong') return NextResponse.json({ error: 'Your current password is incorrect.', code: 'WRONG_CURRENT_PASSWORD' }, { status: 400 });
+  return NextResponse.json({ ok: true, message: 'Password changed.', code: 'PASSWORD_CHANGED' });
 }

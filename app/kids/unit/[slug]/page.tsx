@@ -123,8 +123,8 @@ export default async function KidsUnitPage({ params }: Params) {
               <Link href="/practice/listening" className="mt-1.5 block rounded-xl bg-sky-50 px-3 py-2 text-center font-kids text-[11.5px] font-extrabold text-sky-800 hover:bg-sky-100">🎧 {pick(locale, 'Listening fun', 'استماع ممتع')}</Link>
             </div>
             <nav className="flex gap-2" aria-label={pick(locale, 'Units', 'الوحدات')}>
-              {prev && <Link href={`/kids/unit/${prev.slug}`} className="flex-1 rounded-xl bg-white px-2 py-2 text-center font-kids text-[10.5px] font-bold text-grape-700 shadow-sm">← {prev.emoji} {pick(locale, prev.title, prev.titleAr)}</Link>}
-              {next && <Link href={`/kids/unit/${next.slug}`} className="flex-1 rounded-xl bg-white px-2 py-2 text-center font-kids text-[10.5px] font-bold text-grape-700 shadow-sm">{pick(locale, next.title, next.titleAr)} {next.emoji} →</Link>}
+              {prev && <Link href={`/kids/unit/${prev.slug}`} className="flex-1 rounded-xl bg-white px-2 py-2 text-center font-kids text-[12px] font-bold text-grape-700 shadow-sm">← {prev.emoji} {pick(locale, prev.title, prev.titleAr)}</Link>}
+              {next && <Link href={`/kids/unit/${next.slug}`} className="flex-1 rounded-xl bg-white px-2 py-2 text-center font-kids text-[12px] font-bold text-grape-700 shadow-sm">{pick(locale, next.title, next.titleAr)} {next.emoji} →</Link>}
             </nav>
           </aside>
         </div>

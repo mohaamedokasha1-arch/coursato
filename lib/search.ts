@@ -8,7 +8,7 @@ import { courses } from '@/data/courses';
 import { readingMaterials } from '@/data/reading';
 import { listeningTracks } from '@/data/listening';
 import { conversationScenarios } from '@/data/conversations';
-import { adultWords } from '@/data/vocabulary';
+import { allWords } from '@/data/vocabulary';
 import { writingTasks } from '@/data/writing';
 import { kidsUnits } from '@/data/kids-units';
 import { games } from '@/data/games';
@@ -60,7 +60,10 @@ export const searchIndex: SearchDoc[] = [
     note: g.summary, noteAr: g.summaryAr, href: `/practice/grammar/${g.slug}`, level: g.level,
     keywords: `${g.slug} grammar rule ${g.examples.map((e) => e.en).join(' ')}`,
   })),
-  ...adultWords.map((w) => ({
+  // Every dictionary word, including the kids picture words: the search box
+  // advertised "300+ words" while only the 109 adult entries were indexed, so a
+  // parent searching "elephant" got nothing.
+  ...allWords.map((w) => ({
     id: `w-${w.id}`, kind: 'vocabulary' as const, title: `${w.en} — ${w.ar}`, titleAr: w.ar,
     note: `${w.pos} · ${w.example}`, noteAr: w.exampleAr, href: `/practice/dictionary/${encodeURIComponent(w.en.toLowerCase())}`,
     level: w.level, keywords: `${w.en} ${w.ar} ${w.category} ${w.synonyms?.join(' ') ?? ''} word`,

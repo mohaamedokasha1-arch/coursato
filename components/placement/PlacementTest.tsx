@@ -84,7 +84,10 @@ export function PlacementTest() {
 
   if (phase === 'result' && result) {
     const rec = result.recommendedCourse;
-    const recCourse = courses.find((c) => c.slug === rec);
+    // Course ids and course slugs differ (`course-c1-advanced` vs `c1-advanced`);
+    // every link below must use the slug or it lands on the 404 page.
+    const recSlug = result.recommendedCourseSlug || courses.find((c) => c.id === rec)?.slug || '';
+    const recCourse = courses.find((c) => c.slug === recSlug);
     const skillRows = Object.entries(result.breakdown) as [keyof typeof result.breakdown, { correct: number; total: number; percent: number }][];
     const strengthLabels = skillRows.filter(([, v]) => v.total > 0 && v.percent >= 70).map(([k]) => skillLabel(k, locale));
     const gapLabels = skillRows.filter(([, v]) => v.total > 0 && v.percent < 70).map(([k]) => skillLabel(k, locale));
@@ -135,7 +138,7 @@ export function PlacementTest() {
             <div className="mt-4 rounded-xl bg-ink-50 p-3">
               <p className="text-[11px] font-bold uppercase tracking-wider text-ink-400">{locale === 'ar' ? 'الدورة المقترحة' : 'Recommended course'}</p>
               <p className="mt-0.5 text-[13px] font-bold text-navy-900">{recCourse ? (locale === 'ar' ? recCourse.titleAr : recCourse.title) : rec.replace(/-/g, ' ')}</p>
-              <Link href={`/courses/${rec}`} className="mt-1 inline-flex items-center gap-1 text-[11.5px] font-bold text-royal-700 hover:underline">
+              <Link href={`/courses/${recSlug}`} className="mt-1 inline-flex items-center gap-1 text-[11.5px] font-bold text-royal-700 hover:underline">
                 {locale === 'ar' ? 'افتح الدورة' : 'Open course'} <ArrowRight className="h-3 w-3 rtl:rotate-180" aria-hidden />
               </Link>
             </div>
@@ -152,7 +155,7 @@ export function PlacementTest() {
           <button type="button" onClick={() => { setAnswers(Array(placementQuestions.length).fill(null)); setI(0); setPhase('test'); setResult(null); }} className="btn-secondary">
             <RotateCcw className="h-4 w-4" aria-hidden /> {locale === 'ar' ? 'أعد الاختبار' : 'Retake test'}
           </button>
-          <Link href={`/courses/${rec}`} className="btn-primary">{locale === 'ar' ? 'ابدأ الدورة المقترحة' : 'Start recommended course'}</Link>
+          <Link href={`/courses/${recSlug}`} className="btn-primary">{locale === 'ar' ? 'ابدأ الدورة المقترحة' : 'Start recommended course'}</Link>
         </div>
         <p className="text-center text-[10.5px] text-ink-400">
           <Save className="me-1 inline h-3 w-3" aria-hidden />

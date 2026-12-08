@@ -47,8 +47,19 @@ export async function POST(req: Request) {
   const passwordHash = hashPassword(data.password);
   const id = newId('user');
 
-  // A parent registration also creates the supervised child profile.
-  const parentId = undefined;
+  /**
+   * A parent registration also creates the supervised child profile.
+   *
+   * This id must be the *parent* row's id: `listChildren()` resolves children
+   * with `user.parentId === parentId`, so leaving it undefined used to create a
+   * child the parent could never see (the dashboard showed "No child profiles
+   * yet" right after the form promised a profile was created).
+   */
+  const parentId = data.role === 'parent' ? id : undefined;
+
+  /** A parent's own row lives in the adult world even when a child profile is
+   *  created alongside it, so the parent is never routed into /kids. */
+  const userAudience: 'kids' | 'adults' = data.role === 'parent' ? 'adults' : data.audience;
 
   const user: StoredUser = {
     id,
@@ -60,10 +71,10 @@ export async function POST(req: Request) {
     avatarColor: colors[Math.floor(Math.random() * colors.length)],
     createdAt: new Date().toISOString(),
     level: 'unknown',
-    audience: data.audience,
+    audience: userAudience,
     ageGroup: data.audience === 'kids' && data.childAge ? (data.childAge <= 6 ? '4-6' : data.childAge <= 9 ? '7-9' : '10-12') : undefined,
     parentId,
-    goalMinutes: data.audience === 'kids' ? 15 : 20,
+    goalMinutes: userAudience === 'kids' ? 15 : 20,
   };
 
   const child: StoredUser | null =
@@ -71,7 +82,9 @@ export async function POST(req: Request) {
       ? {
           id: newId('user'),
           name: data.childName,
-          email: `${data.email.split('@')[0]}+child@kids.courseno.app`,
+          // The address is only a login alias for the child; keep it unique so a
+          // second family with the same local-part does not collide.
+          email: `${data.email.split('@')[0]}+${id}@kids.courseno.app`,
           passwordHash,
           role: 'student',
           locale: 'en',
@@ -90,7 +103,10 @@ export async function POST(req: Request) {
     if (child) {
       db.users.push(child);
       db.enrollments.push({ userId: child.id, courseId: 'course-kids', at: new Date().toISOString() });
-      db.childGoals.push({ parentId: id, childId: child.id, weeklyMinutes: 60 });
+      // Mirrors lib/db/queries.ts#createChild — a brand-new child has no goal row yet.
+      if (!db.childGoals.some((g) => g.parentId === user.id && g.childId === child.id)) {
+        db.childGoals.push({ parentId: user.id, childId: child.id, weeklyMinutes: 60 });
+      }
       db.notifications.push({
         id: newId('notif'),
         userId: id,
@@ -124,6 +140,6 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: 'Account creation failed. Please try again.' }, { status: 500 });
   }
 
-  await setSessionCookie({ uid: user.id, role: user.role, aud: user.audience });
+  await setSessionCookie({ uid: user.id, role: user.role, aud: userAudience });
   return NextResponse.json({ ok: true, user: { id, name: user.name, role: user.role }, redirect: '/' });
 }

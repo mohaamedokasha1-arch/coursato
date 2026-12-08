@@ -19,7 +19,7 @@ export default async function MyWordsPage() {
   if (!user) {
     return (
       <div className="container-x py-16">
-        <EmptyState title={pick(locale, 'Sign in to see your words', 'سجّل الدخول تشوف كلماتك')} action={<Link href="/login" className="btn-primary">{pick(locale, 'Log in', 'تسجيل الدخول')}</Link>} />
+        <EmptyState as="h1" title={pick(locale, 'Sign in to see your words', 'سجّل الدخول تشوف كلماتك')} action={<Link href="/login" className="btn-primary">{pick(locale, 'Log in', 'تسجيل الدخول')}</Link>} />
       </div>
     );
   }
@@ -40,7 +40,7 @@ export default async function MyWordsPage() {
 
       {rows.length === 0 ? (
         <div className="mt-8">
-          <EmptyState icon="📚" title={pick(locale, 'No words yet', 'لسه مفيش كلمات')} text={pick(locale, 'Open a category and start marking words.', 'افتح فئة وابدأ تحدد كلمات.')} action={<Link href="/practice/vocabulary" className="btn-primary">{pick(locale, 'Browse', 'تصفح')}</Link>} />
+          <EmptyState as="h2" icon="📚" title={pick(locale, 'No words yet', 'لسه مفيش كلمات')} text={pick(locale, 'Open a category and start marking words.', 'افتح فئة وابدأ تحدد كلمات.')} action={<Link href="/practice/vocabulary" className="btn-primary">{pick(locale, 'Browse', 'تصفح')}</Link>} />
         </div>
       ) : (
         <div className="card mt-8 overflow-x-auto">

@@ -109,13 +109,25 @@ export const PASSWORD_RULES = {
   },
 };
 
-export function passwordIssues(pw: string): string[] {
+/** Stable codes so clients can render the rule in the user's own language. */
+export type PasswordIssue = 'length' | 'letter' | 'number';
+
+export function passwordIssueCodes(pw: string): PasswordIssue[] {
   const r = PASSWORD_RULES.test(pw);
-  const out: string[] = [];
-  if (!r.length) out.push('At least 8 characters');
-  if (!r.letter) out.push('At least one letter');
-  if (!r.number) out.push('At least one number');
+  const out: PasswordIssue[] = [];
+  if (!r.length) out.push('length');
+  if (!r.letter) out.push('letter');
+  if (!r.number) out.push('number');
   return out;
+}
+
+export function passwordIssues(pw: string): string[] {
+  const labels: Record<PasswordIssue, string> = {
+    length: 'At least 8 characters',
+    letter: 'At least one letter',
+    number: 'At least one number',
+  };
+  return passwordIssueCodes(pw).map((c) => labels[c]);
 }
 
 /* ── Password reset tokens (signed, 30 min) ───────────────────────── */
