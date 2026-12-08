@@ -25,7 +25,12 @@
   h1, h2, h3, h4 { @apply font-display tracking-tight text-navy-900; text-wrap: balance; }
   p { text-wrap: pretty; }
   ::selection { @apply bg-royal-200 text-navy-900; }
+  /* One visible focus treatment for links, buttons and inputs. Inline links
+     inside dense prose (these carry no .btn class) previously relied on the
+     browser default and were easy to lose on the dark footer. */
   :focus-visible { @apply outline-none ring-2 ring-royal-500 ring-offset-2 ring-offset-white; }
+  a:focus-visible { @apply rounded-sm; }
+  footer a:focus-visible, .on-dark a:focus-visible { @apply ring-sun-300; }
   input, textarea, select, button { font: inherit; }
 }
 

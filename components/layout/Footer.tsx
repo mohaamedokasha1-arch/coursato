@@ -66,11 +66,13 @@ export function Footer() {
           </div>
           {cols.map((col) => (
             <nav key={col.title} aria-label={t(col.title)}>
-              <h3 className="text-[11px] font-extrabold uppercase tracking-[0.16em] text-white/40">{t(col.title)}</h3>
-              <ul className="mt-3 space-y-2">
+              {/* h2, not h3: the footer is a top-level region of every page, and
+                  h3 here skipped a level directly under the page <h1>. */}
+              <h2 className="text-[11px] font-extrabold uppercase tracking-[0.16em] text-white/40">{t(col.title)}</h2>
+              <ul className="mt-2 space-y-0.5">
                 {col.links.map((l) => (
                   <li key={l.href}>
-                    <Link href={l.href} className="text-[13px] font-medium text-white/65 transition hover:text-white">
+                    <Link href={l.href} className="inline-block py-1 text-[13px] font-medium text-white/65 transition hover:text-white">
                       {t(l.label)}
                     </Link>
                   </li>

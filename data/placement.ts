@@ -11,7 +11,7 @@ import type { PlacementQuestion } from '@/lib/types';
  * The test explicitly states that without speaking/writing assessment the
  * result is an *estimate*.
  */
-export const placementQuestions: PlacementQuestion[] = [
+const authoredPlacementQuestions: PlacementQuestion[] = [
   // ── Band 1: Pre-A1 → A1 (1 point each) ───────────────────────────
   { id: 'p1', skill: 'grammar', level: 'a1', prompt: 'Choose the correct sentence.', options: ['She is a teacher.', 'She are a teacher.', 'She am a teacher.', 'She be a teacher.'], answerIndex: 0, explanation: 'With she we use “is”.', promptAr: 'اختار الجملة الصحيحة. مع she بنستخدم is.' },
   { id: 'p2', skill: 'vocabulary', level: 'a1', prompt: 'Which word means a place where you buy food?', options: ['market', 'hospital', 'library', 'airport'], answerIndex: 0, explanation: 'A market is where food is sold.' },
@@ -53,6 +53,32 @@ export const placementQuestions: PlacementQuestion[] = [
   { id: 'p30', skill: 'vocabulary', level: 'c2', prompt: '“Ubiquitous” means…', options: ['present everywhere', 'rarely available', 'very expensive', 'poorly written'], answerIndex: 0, explanation: 'Ubiquitous = found everywhere.' },
 ];
 
+/**
+ * Options are authored with the correct answer first for readability, which is a
+ * real scoring bug if rendered verbatim: a learner who always taps the first
+ * option scored 30/30 and was placed at C1. This rotates each question's options
+ * by a fixed, question-specific offset and re-points `answerIndex` at the
+ * correct option — deterministic (same order on the server, in tests and on a
+ * re-render) but no longer guessable, and it distributes the key across all four
+ * positions.
+ *
+ * `answerIndex` stays the source of truth everywhere else, so nothing that reads
+ * the questions needs to change.
+ */
+const ROTATION_OFFSETS = [1, 2, 3, 1, 2, 3, 0, 1, 2, 3, 1, 0, 2, 3, 1, 0, 2, 1, 3, 0, 2, 3, 1, 0, 3, 2, 1, 0, 3, 2];
+
+export const placementQuestions: PlacementQuestion[] = authoredPlacementQuestions.map((q, i) => {
+  const offset = ROTATION_OFFSETS[i % ROTATION_OFFSETS.length] % q.options.length;
+  if (offset === 0) return q;
+  const correct = q.options[q.answerIndex];
+  const rotated = [...q.options.slice(offset), ...q.options.slice(0, offset)];
+  return { ...q, options: rotated, answerIndex: rotated.indexOf(correct) };
+});
+
+/** How many options sit in each position — used by the test suite to prove the
+ *  rotation really spreads the key. */
+export const placementAnswerPositions = placementQuestions.map((q) => q.answerIndex);
+
 export const PLACEMENT_MAX_SCORE = placementQuestions.reduce((sum, q, i) => {
   const weight = i < 6 ? 1 : i < 12 ? 2 : i < 19 ? 3 : i < 25 ? 4 : 5;
   return sum + weight;
@@ -61,3 +87,4 @@ export const PLACEMENT_MAX_SCORE = placementQuestions.reduce((sum, q, i) => {
 export function placementWeight(index: number) {
   return index < 6 ? 1 : index < 12 ? 2 : index < 19 ? 3 : index < 25 ? 4 : 5;
 }
+

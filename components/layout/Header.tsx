@@ -51,8 +51,48 @@ export function Header({ user, unread = 0 }: { user: PublicUser | null; unread?:
   const [menu, setMenu] = useState<null | 'practice' | 'academy' | 'user'>(null);
   const [q, setQ] = useState('');
   const menuRef = useRef<HTMLDivElement>(null);
+  const drawerRef = useRef<HTMLDivElement>(null);
+  const triggerRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => setOpen(false), [pathname]);
+
+  /**
+   * Mobile drawer keyboard behaviour: Escape closes it, focus moves into the
+   * panel when it opens and returns to the hamburger when it closes, and Tab
+   * cycles inside the panel instead of walking into the page behind it.
+   */
+  useEffect(() => {
+    if (!open) return;
+    const panel = drawerRef.current;
+    const first = panel?.querySelector<HTMLElement>('button, a[href], input, [tabindex]:not([tabindex="-1"])');
+    first?.focus();
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        setOpen(false);
+        return;
+      }
+      if (e.key !== 'Tab' || !panel) return;
+      const items = Array.from(panel.querySelectorAll<HTMLElement>('button, a[href], input, [tabindex]:not([tabindex="-1"])')).filter(
+        (el) => !el.hasAttribute('disabled') && el.offsetParent !== null,
+      );
+      if (!items.length) return;
+      const firstEl = items[0];
+      const lastEl = items[items.length - 1];
+      if (e.shiftKey && document.activeElement === firstEl) {
+        e.preventDefault();
+        lastEl.focus();
+      } else if (!e.shiftKey && document.activeElement === lastEl) {
+        e.preventDefault();
+        firstEl.focus();
+      }
+    };
+    document.addEventListener('keydown', onKey);
+    return () => {
+      document.removeEventListener('keydown', onKey);
+      triggerRef.current?.focus();
+    };
+  }, [open]);
   useEffect(() => {
     const onClick = (e: MouseEvent) => {
       if (menuRef.current && !menuRef.current.contains(e.target as Node)) setMenu(null);
@@ -102,7 +142,7 @@ export function Header({ user, unread = 0 }: { user: PublicUser | null; unread?:
         {t('nav.skip')}
       </a>
       <header className="sticky top-0 z-50 border-b border-ink-200/70 bg-white/90 backdrop-blur-md">
-        <div className="container-x flex h-[68px] items-center gap-3">
+        <div className="container-x flex h-[68px] items-center gap-3 min-w-0">
           <Link href="/" aria-label={t('brand.name')} className="shrink-0">
             <Logo locale={locale} compact />
           </Link>
@@ -171,7 +211,7 @@ export function Header({ user, unread = 0 }: { user: PublicUser | null; unread?:
           </nav>
 
           <div className="ms-auto flex items-center gap-2">
-            <form onSubmit={submitSearch} className="hidden items-center md:flex" role="search">
+            <form onSubmit={submitSearch} className="hidden items-center xl:flex" role="search">
               <label htmlFor="site-search" className="sr-only">
                 {t('common.search')}
               </label>
@@ -182,13 +222,21 @@ export function Header({ user, unread = 0 }: { user: PublicUser | null; unread?:
                   value={q}
                   onChange={(e) => setQ(e.target.value)}
                   placeholder={t('common.searchPlaceholder')}
-                  className="h-9 w-44 rounded-full border border-ink-200 bg-ink-50 ps-8 pe-3 text-[12.5px] font-medium text-navy-900 placeholder:text-ink-400 focus:w-56 focus:border-royal-300 focus:bg-white focus:outline-none focus:ring-4 focus:ring-royal-100 xl:w-56"
+                  className="h-9 w-40 min-w-0 rounded-full border border-ink-200 bg-ink-50 ps-8 pe-3 text-[12.5px] font-medium text-navy-900 placeholder:text-ink-400 focus:border-royal-300 focus:bg-white focus:outline-none focus:ring-4 focus:ring-royal-100 2xl:w-56"
                   type="search"
                 />
               </div>
             </form>
 
-            <span className="hidden sm:block">
+            <Link
+              href="/search"
+              className="hidden rounded-full p-2 text-ink-600 hover:bg-ink-100 md:block xl:hidden"
+              aria-label={t('common.search')}
+            >
+              <Search className="h-5 w-5" aria-hidden />
+            </Link>
+
+            <span className="hidden shrink-0 sm:block">
               <LanguageSwitcher />
             </span>
 
@@ -198,12 +246,13 @@ export function Header({ user, unread = 0 }: { user: PublicUser | null; unread?:
                   <Bell className="h-5 w-5" aria-hidden />
                   {unread > 0 && <span className="absolute end-1 top-1 grid h-4 min-w-4 place-items-center rounded-full bg-coral-500 px-1 text-[9.5px] font-bold text-white">{unread > 9 ? '9+' : unread}</span>}
                 </Link>
-                <div className="relative" ref={menu === 'user' ? menuRef : undefined}>
+                <div className="relative shrink-0" ref={menu === 'user' ? menuRef : undefined}>
                   <button
                     type="button"
                     onClick={() => setMenu(menu === 'user' ? null : 'user')}
                     aria-expanded={menu === 'user'}
-                    className="flex items-center gap-2 rounded-full border border-ink-200 bg-white py-1 pe-2.5 ps-1 hover:border-ink-300"
+                    className="flex shrink-0 items-center gap-2 rounded-full border border-ink-200 bg-white py-1 pe-2.5 ps-1 hover:border-ink-300"
+                    aria-label={locale === 'ar' ? 'حسابي' : 'My account'}
                   >
                     <span className={cn('grid h-7 w-7 place-items-center rounded-full text-[11px] font-extrabold text-white', user.avatarColor === 'sun' ? 'bg-sun-400 text-navy-900' : user.avatarColor === 'grape' ? 'bg-grape-500' : 'bg-royal-600')}>
                       {initials(user.name)}
@@ -248,7 +297,15 @@ export function Header({ user, unread = 0 }: { user: PublicUser | null; unread?:
               </>
             )}
 
-            <button type="button" onClick={() => setOpen(true)} className="rounded-lg border border-ink-200 p-2 text-navy-900 hover:bg-ink-100 lg:hidden" aria-label={t('nav.menu')} aria-expanded={open}>
+            <button
+              type="button"
+              ref={triggerRef}
+              onClick={() => setOpen(true)}
+              className="rounded-lg border border-ink-200 p-2 text-navy-900 hover:bg-ink-100 lg:hidden"
+              aria-label={t('nav.menu')}
+              aria-expanded={open}
+              aria-controls="mobile-nav-drawer"
+            >
               <Menu className="h-5 w-5" aria-hidden />
             </button>
           </div>
@@ -258,7 +315,14 @@ export function Header({ user, unread = 0 }: { user: PublicUser | null; unread?:
       {open && (
         <div className="fixed inset-0 z-[60] lg:hidden">
           <div className="absolute inset-0 bg-navy-950/40" onClick={() => setOpen(false)} aria-hidden />
-          <div className="absolute inset-y-0 end-0 flex w-[min(92vw,380px)] flex-col overscroll-contain bg-white shadow-lift">
+          <div
+            id="mobile-nav-drawer"
+            ref={drawerRef}
+            role="dialog"
+            aria-modal="true"
+            aria-label={t('nav.menu')}
+            className="absolute inset-y-0 end-0 flex w-[min(92vw,380px)] flex-col overscroll-contain bg-white shadow-lift"
+          >
             <div className="flex items-center justify-between border-b border-ink-100 px-4 py-3">
               <Logo locale={locale} compact />
               <button type="button" onClick={() => setOpen(false)} className="rounded-lg p-2 hover:bg-ink-100" aria-label={t('nav.close')}>

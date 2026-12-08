@@ -3,6 +3,19 @@ import { CheckCircle2, Minus, Sparkles } from 'lucide-react';
 import { PageHeader } from '@/components/ui';
 import { serverLocale, pick } from '@/lib/server-locale';
 import { pageMeta } from '@/lib/seo';
+import { adultCourses, courses } from '@/data/courses';
+import { kidsUnits } from '@/data/kids-units';
+import { games } from '@/data/games';
+
+/**
+ * Live counts. Pricing used to hard-code "15 specialist courses" while /adults
+ * rendered 9 from the same database — the two pages now read the curriculum.
+ */
+const PATH_SLUGS = /^(pre-a1-starter|a1-beginner|a2-elementary|b1-intermediate|b2-upper-intermediate|c1-advanced|c2-proficiency)$/;
+const SPECIALIST_COUNT = adultCourses.filter((c) => !PATH_SLUGS.test(c.slug)).length;
+const KIDS_UNIT_COUNT = kidsUnits.length;
+const GAMES_COUNT = games.length;
+const COURSE_COUNT = courses.length;
 
 export const metadata = pageMeta({
   title: 'Pricing — Free During Public Beta',
@@ -12,9 +25,10 @@ export const metadata = pageMeta({
 
 const INCLUDED = [
   { en: 'All adult CEFR courses (Pre-A1 → C2)', ar: 'كل دورات CEFR للكبار (Pre-A1 → C2)' },
-  { en: 'All 15 specialist courses', ar: 'كل الـ ١٥ دورة المتخصصة' },
+  { en: `All ${SPECIALIST_COUNT} specialist courses`, ar: `كل الدورات المتخصصة (${SPECIALIST_COUNT})` },
   { en: 'Grammar, vocabulary, reading, listening, writing, speaking & pronunciation academies', ar: 'أكاديميات الجرامر والمفردات والقراءة والاستماع والكتابة والمحادثة والنطق' },
-  { en: '25 kids units and 16 games with COCO', ar: '٢٥ وحدة أطفال و١٦ لعبة مع كوكو' },
+  { en: `${KIDS_UNIT_COUNT} kids units and ${GAMES_COUNT} games with COCO`, ar: `${KIDS_UNIT_COUNT} وحدة أطفال و${GAMES_COUNT} لعبة مع كوكو` },
+  { en: `The full ${COURSE_COUNT}-course catalogue`, ar: `الكتالوج الكامل (${COURSE_COUNT} دورة)` },
   { en: 'Placement test with real scoring', ar: 'اختبار تحديد مستوى بتصحيح حقيقي' },
   { en: 'XP, streaks, badges and daily missions', ar: 'نقاط وسلاسل وأوسمة ومهام يومية' },
   { en: 'Certificates with PDF download and public verification', ar: 'شهادات مع تحميل PDF وتحقق عام' },

@@ -34,11 +34,11 @@ export default async function LevelDetail({ params }: Params) {
     <>
       <div className="border-b border-ink-100 bg-gradient-to-b from-royal-50/60 to-white">
         <div className="container-x py-10">
-          <Breadcrumbs items={[{ label: pick(locale, 'Levels', 'المستويات'), href: '/levels' }, { label: level.title }]} />
+          <Breadcrumbs items={[{ label: pick(locale, 'Levels', 'المستويات'), href: '/levels' }, { label: pick(locale, level.title, level.titleAr) }]} />
           <div className="mt-3 flex flex-wrap items-end justify-between gap-4">
             <div>
               <p className="text-[11px] font-extrabold uppercase tracking-[0.18em] text-royal-600">CEFR {level.id.toUpperCase()}</p>
-              <h1 className="mt-1 font-display text-3xl font-extrabold text-navy-950 sm:text-4xl">{level.title}</h1>
+              <h1 className="mt-1 font-display text-3xl font-extrabold text-navy-950 sm:text-4xl">{pick(locale, level.title, level.titleAr)}</h1>
               <p className="mt-1 text-[14px] text-ink-600">{pick(locale, level.subtitle, level.subtitleAr)}</p>
             </div>
             <div className="flex flex-wrap gap-2">

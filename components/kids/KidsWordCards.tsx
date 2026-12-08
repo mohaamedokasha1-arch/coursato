@@ -35,17 +35,17 @@ export function KidsWordCards({ words }: { words: W[] }) {
             <span className="mt-1 block font-kids text-[15px] font-extrabold text-navy-950">{w.en}</span>
             <span className="block font-arabic text-[12px] font-bold text-ink-500" dir="rtl">{w.ar}</span>
           </button>
-          <p className="mt-1 line-clamp-2 font-kids text-[9.5px] font-semibold text-ink-400" dir="ltr">{w.example}</p>
+          <p className="mt-1 line-clamp-2 font-kids text-[11.5px] font-semibold text-ink-400" dir="ltr">{w.example}</p>
           <div className="mt-1.5 flex items-center justify-center gap-1">
-            <button type="button" onClick={() => speakKids(w.en)} className="rounded-full bg-royal-50 p-1 text-royal-700 hover:bg-royal-100" aria-label={`Say ${w.en}`}>
+            <button type="button" onClick={() => speakKids(w.en)} className="grid h-8 w-8 place-items-center rounded-full bg-royal-50 text-royal-700 hover:bg-royal-100" aria-label={`Say ${w.en}`}>
               <Volume2 className="h-3 w-3" aria-hidden />
             </button>
             <button
               type="button"
               onClick={() => mark(w.id)}
-              className={cn('rounded-full px-2 py-0.5 font-kids text-[9.5px] font-extrabold', known[w.id] ? 'bg-mint-500 text-white' : 'bg-sun-100 text-sun-900 hover:bg-sun-200')}
+              className={cn('rounded-full px-2.5 py-1.5 font-kids text-[11.5px] font-extrabold', known[w.id] ? 'bg-mint-500 text-white' : 'bg-sun-100 text-sun-900 hover:bg-sun-200')}
             >
-              {known[w.id] ? <><Check className="me-0.5 inline h-2.5 w-2.5" aria-hidden />{locale === 'ar' ? 'عرفتها' : 'Got it'}</> : locale === 'ar' ? 'أعرفها' : 'I know it'}
+              {known[w.id] ? <><Check className="me-0.5 inline h-3 w-3" aria-hidden />{locale === 'ar' ? 'عرفتها' : 'Got it'}</> : locale === 'ar' ? 'أعرفها' : 'I know it'}
             </button>
           </div>
         </div>

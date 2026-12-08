@@ -64,11 +64,16 @@ export function Stat({ value, label, hint, tone = 'navy' }: { value: ReactNode; 
   );
 }
 
-export function EmptyState({ icon, title, text, action }: { icon?: ReactNode; title: string; text?: string; action?: ReactNode }) {
+/**
+ * `as` exists because several pages use EmptyState as the whole page body
+ * ("Sign in to see your words", "No words yet"). Rendering a <p> there left
+ * those pages with no <h1> at all — a heading structure and SEO problem.
+ */
+export function EmptyState({ icon, title, text, action, as: Heading = 'p' }: { icon?: ReactNode; title: string; text?: string; action?: ReactNode; as?: 'p' | 'h1' | 'h2' }) {
   return (
     <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-ink-300 bg-ink-50/50 px-6 py-14 text-center">
       {icon && <div className="mb-3 text-3xl">{icon}</div>}
-      <p className="font-display text-base font-bold text-navy-900">{title}</p>
+      <Heading className="font-display text-base font-bold text-navy-900">{title}</Heading>
       {text && <p className="mt-1 max-w-sm text-sm text-ink-500">{text}</p>}
       {action && <div className="mt-4">{action}</div>}
     </div>

@@ -1,6 +1,7 @@
 import { PageHeader } from '@/components/ui';
 import { SearchClient } from '@/components/search/SearchClient';
 import { serverLocale, pick } from '@/lib/server-locale';
+import { allWords } from '@/data/vocabulary';
 import { pageMeta } from '@/lib/seo';
 
 export const metadata = pageMeta({
@@ -20,7 +21,11 @@ export default async function SearchPage({ searchParams }: Props) {
       <PageHeader
         eyebrow={pick(locale, 'Search', 'بحث')}
         title={pick(locale, 'Find anything in one box', 'لاقي أي حاجة في خانة واحدة')}
-        text={pick(locale, 'Courses, grammar topics, 300+ words, readings, listening, conversations, games and articles. Arabic queries work too.', 'دورات ومواضيع جرامر وأكثر من ٣٠٠ كلمة وقراءات واستماع ومحادثات وألعاب ومقالات. البحث بالعربي شغال كمان.')}
+        text={pick(
+          locale,
+          `Courses, grammar topics, ${allWords.length} dictionary words, readings, listening, conversations, games and articles. Arabic queries work too.`,
+          `دورات ومواضيع جرامر و${allWords.length} كلمة في القاموس وقراءات واستماع ومحادثات وألعاب ومقالات. البحث بالعربي شغال كمان.`,
+        )}
         tone="soft"
       />
       <div className="container-x max-w-3xl py-10">

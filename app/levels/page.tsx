@@ -37,7 +37,7 @@ export default async function LevelsPage() {
                   <div className="flex-1 p-5">
                     <div className="flex flex-wrap items-start justify-between gap-2">
                       <div>
-                        <h2 className="font-display text-lg font-extrabold text-navy-950">{l.title.replace(` · `, ' · ')}</h2>
+                        <h2 className="font-display text-lg font-extrabold text-navy-950">{pick(locale, l.title, l.titleAr)}</h2>
                         <p className="text-[12.5px] font-semibold text-ink-500">{pick(locale, l.subtitle, l.subtitleAr)}</p>
                       </div>
                       <Link href={`/levels/${l.id}`} className="inline-flex items-center gap-1 text-[11.5px] font-bold text-royal-700 hover:underline">

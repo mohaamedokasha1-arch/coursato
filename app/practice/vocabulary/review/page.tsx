@@ -20,6 +20,7 @@ export default async function ReviewPage() {
     return (
       <div className="container-x py-16">
         <EmptyState
+          as="h1"
           title={pick(locale, 'Sign in to review', 'سجّل الدخول للمراجعة')}
           text={pick(locale, 'Spaced repetition needs your saved vocabulary history.', 'المراجعة المتباعدة محتاجة سجل مفرداتك المحفوظ.')}
           action={<Link href="/login" className="btn-primary">{pick(locale, 'Log in', 'تسجيل الدخول')}</Link>}
@@ -50,6 +51,7 @@ export default async function ReviewPage() {
           <Flashcards words={words} known={p.vocab.filter((v) => v.status === 'known').map((v) => v.wordId)} signedIn title={pick(locale, 'Due today', 'مستحق النهاردة')} />
         ) : (
           <EmptyState
+            as="h2"
             icon="🌱"
             title={pick(locale, 'Nothing due — start learning words', 'مفيش كلمات مستحقة — ابدأ تتعلم')}
             text={pick(locale, 'Open a category and mark a few words as “Still learning” or “I know it”.', 'افتح فئة وحدد كام كلمة «لسه بتعلم» أو «عرفتها».')}

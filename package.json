@@ -2,7 +2,7 @@
   "name": "courseno",
   "version": "1.0.0",
   "private": true,
-  "description": "COURSENO — English Learning Academy. Learn More. Speak Better. Go Further.",
+  "description": "COURSENO \u2014 English Learning Academy. Learn More. Speak Better. Go Further.",
   "scripts": {
     "dev": "next dev -H 0.0.0.0 -p 3000",
     "build": "next build",
@@ -14,7 +14,8 @@
     "a11y": "node scripts/a11y-audit.mjs",
     "a11y:prod": "node scripts/a11y-audit.mjs http://localhost:3000",
     "deploy": "opennextjs-cloudflare build && opennextjs-cloudflare deploy",
-    "preview": "opennextjs-cloudflare build && opennextjs-cloudflare preview"
+    "preview": "opennextjs-cloudflare build && opennextjs-cloudflare preview",
+    "test:e2e": "node tests/e2e.mjs"
   },
   "dependencies": {
     "@fontsource-variable/baloo-2": "^5.3.1",

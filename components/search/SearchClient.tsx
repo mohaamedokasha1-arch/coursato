@@ -223,8 +223,8 @@ export function SearchClient({ initialQuery = '' }: { initialQuery?: string }) {
                 : hits.length === 0
                   ? locale === 'ar' ? `مفيش نتايج لـ «${q}».` : `No results for “${q}”.`
                   : locale === 'ar'
-                    ? `${hits.length} نتيجة لـ «${q}» — بتعرض ${visible.length}.`
-                    : `${hits.length} result${hits.length === 1 ? '' : 's'} for “${q}” — showing ${visible.length}.`}
+                    ? `${hits.length} نتيجة لـ «${q}».`
+                    : `${hits.length} result${hits.length === 1 ? '' : 's'} for “${q}”.`}
           </p>
 
           {!loading && hits.length === 0 ? (

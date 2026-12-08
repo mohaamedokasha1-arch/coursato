@@ -32,7 +32,7 @@ export const writingTasks: WritingTask[] = [
     titleAr: 'تعريف بالنفس',
     level: 'a2',
     type: 'paragraph',
-    prompt: 'Write a short paragraph (60–90 words) introducing yourself. Include your name, where you live, what you study or do, and one hobby.',
+    prompt: 'Write a short paragraph (55–120 words) introducing yourself. Include your name, where you live, what you study or do, and one hobby.',
     promptAr: 'اكتب فقرة قصيرة (٦٠–٩٠ كلمة) تعرّف بنفسك. اذكر اسمك ومكان سكنك ودراستك أو عملك وهواية.',
     example:
       'Hello! My name is Dina and I am nineteen years old. I live in Alexandria with my parents and my younger brother. I study engineering at the university and I want to become a civil engineer. In my free time, I enjoy swimming and reading historical novels. I am learning English because I hope to work on international projects in the future.',
@@ -52,7 +52,7 @@ export const writingTasks: WritingTask[] = [
     titleAr: 'اوصف مكان بتحبه',
     level: 'b1',
     type: 'paragraph',
-    prompt: 'Describe a place you love in 80–120 words. Use at least three adjectives and one sentence with “although”.',
+    prompt: 'Describe a place you love in 70–160 words. Use at least three adjectives and one sentence with “although”.',
     promptAr: 'اوصف مكان بتحبه في ٨٠–١٢٠ كلمة. استخدم على الأقل تلات صفات وجملة فيها although.',
     example:
       'My favourite place is a small café near the Corniche in Alexandria. It is quiet, warm and full of old photographs. Although the furniture is simple, the owner keeps fresh flowers on every table. In the evening, the sea air comes through the open windows and the light turns golden. I often go there to read and to think. It is not elegant or expensive, but it feels like a second home.',
@@ -73,7 +73,7 @@ export const writingTasks: WritingTask[] = [
     level: 'b1',
     type: 'email-formal',
     prompt:
-      'Write a formal email to a course coordinator asking to change your class time. Include a subject line, a greeting, your reason, a specific request and a polite closing. 90–140 words.',
+      'Write a formal email to a course coordinator asking to change your class time. Include a subject line, a greeting, your reason, a specific request and a polite closing. 70–200 words.',
     promptAr: 'اكتب إيميل رسمي لمنسق دورة تطلب فيه تغيير موعد الحصة. اكتب سطر الموضوع والتحية والسبب والطلب المحدد وخاتمة مؤدبة. ٩٠–١٤٠ كلمة.',
     example:
       'Subject: Request to change class time\n\nDear Mr Hassan,\n\nI hope this email finds you well. My name is Sara Hassan and I am enrolled in the B1 Evening Course on Mondays and Wednesdays.\n\nI am writing to ask whether I could move to the Tuesday/Thursday group. I have recently started a new job, and the Monday schedule now clashes with a weekly team meeting.\n\nI understand that places are limited. If a transfer is not possible this term, I would be grateful to be considered for the next intake.\n\nThank you for your time and help.\n\nKind regards,\nSara Hassan',
@@ -92,7 +92,7 @@ export const writingTasks: WritingTask[] = [
     titleAr: 'رسالة غير رسمية لصاحبك',
     level: 'a2',
     type: 'email-informal',
-    prompt: 'Write a short message to a friend inviting them to spend Friday with you. Say what you will do, when you will meet and how to reply. 50–100 words.',
+    prompt: 'Write a short message to a friend inviting them to spend Friday with you. Say what you will do, when you will meet and how to reply. 40–160 words.',
     promptAr: 'اكتب رسالة قصيرة لصاحبك تعزمه يقضي الجمعة معاك. قول هتعملوا إيه، وهتتقابلوا امتى، وإزاي يرد. ٥٠–١٠٠ كلمة.',
     example:
       'Hey Omar!\n\nHow are you? I hope you are well. Are you free this Friday? I am thinking of going to the new café near the park, and after that we could watch the football match at my place.\n\nLet’s meet at four in the afternoon. If that time is difficult, just send me a message and we can change it.\n\nSee you soon!\nAli',
@@ -113,7 +113,7 @@ export const writingTasks: WritingTask[] = [
     level: 'b2',
     type: 'essay',
     prompt:
-      'Write a 180–250 word opinion essay answering: “Is remote work better for employees?” Include an introduction, two body paragraphs with reasons, one counter-argument and a conclusion.',
+      'Write a 150–320 word opinion essay answering: “Is remote work better for employees?” Include an introduction, two body paragraphs with reasons, one counter-argument and a conclusion.',
     promptAr: 'اكتب مقال رأي من ١٨٠–٢٥٠ كلمة يجيب على: هل العمل من البيت أحسن للموظفين؟ اكتب مقدمة وفقرة جسم بالحجج واعتراض وخاتمة.',
     example:
       'Remote work is often presented as an obvious benefit, but the reality depends on how it is organised. In my view, it is better for many employees, provided that companies manage it deliberately.\n\nThe strongest advantage is time. Removing the daily commute gives people back an hour or more, which can be spent on family, rest or study. Employees also report greater control over their working environment, and that control often improves deep concentration.\n\nA further benefit is accessibility. Parents, carers and people with disabilities can participate in work that would otherwise exclude them. This widens the talent pool as well as improving individual lives.\n\nNevertheless, remote work is not automatically good. Junior employees, in particular, lose the informal learning that happens when they sit beside experienced colleagues. Isolation can also damage motivation when managers assume that silence equals productivity.\n\nIn conclusion, remote work benefits employees when it is supported by clear communication and deliberate in-person time. It should be a flexible option, not a universal rule.',
@@ -134,7 +134,7 @@ export const writingTasks: WritingTask[] = [
     level: 'b2',
     type: 'report',
     prompt:
-      'Write a 140–200 word report summarising a customer survey. Use these findings: 62% happy with delivery, 48% asked for evening support, 30% found the website confusing. Include a recommendation.',
+      'Write a 110–260 word report summarising a customer survey. Use these findings: 62% happy with delivery, 48% asked for evening support, 30% found the website confusing. Include a recommendation.',
     promptAr: 'اكتب تقرير من ١٤٠–٢٠٠ كلمة يلخص استبيان العملاء. النتائج: ٦٢٪ راضيين عن التوصيل، ٤٨٪ طلبوا دعم مسائي، ٣٠٪ وجدوا الموقع مربك. ضيف توصية.',
     example:
       'Introduction\nThis report summarises the results of the September customer survey (n = 214).\n\nFindings\nFirst, delivery satisfaction is strong: 62% of customers rated it positively. Second, almost half of respondents (48%) asked for support outside normal hours, especially in the evening. Third, 30% described the website as confusing, with checkout and tracking pages named most often.\n\nRecommendations\n1. Test an evening support shift for eight weeks and measure response times.\n2. Run a short usability review of the checkout flow before December.\n3. Keep delivery performance stable while making changes elsewhere.\n\nConclusion\nCustomers are broadly satisfied with delivery, but support hours and website clarity are clear priorities for the next quarter.',
@@ -173,7 +173,7 @@ export const writingTasks: WritingTask[] = [
     titleAr: 'خطاب تقديم',
     level: 'b2',
     type: 'cover-letter',
-    prompt: 'Write a 170–230 word cover letter for a junior marketing assistant role. Mention one achievement, why you want the role, and what you can offer.',
+    prompt: 'Write a 140–300 word cover letter for a junior marketing assistant role. Mention one achievement, why you want the role, and what you can offer.',
     promptAr: 'اكتب خطاب تقديم من ١٧٠–٢٣٠ كلمة لوظيفة مساعد تسويق مبتدئ. اذكر إنجاز وليه عايز الوظيفة وإيه اللي هتقدمه.',
     example:
       'Dear Hiring Manager,\n\nI am writing to apply for the Junior Marketing Assistant position advertised on your website.\n\nI recently graduated in Business Administration and completed a six-month placement at a retail company, where I managed the store’s social media accounts. During that placement I increased weekly engagement by 35% simply by posting consistently and replying to every comment. That experience taught me that marketing success usually comes from reliable habits rather than expensive tools.\n\nI want this role because your company works with small businesses that need clear, practical communication, which is exactly the kind of marketing I enjoy. I can offer careful writing, confident data entry and a willingness to learn quickly from feedback.\n\nI would welcome the opportunity to discuss my application. Thank you for your time.\n\nYours sincerely,\nDina Adel',
@@ -194,7 +194,7 @@ export const writingTasks: WritingTask[] = [
     level: 'c1',
     type: 'academic',
     prompt:
-      'Write a 150–200 word academic paragraph on the following claim: “Digital tools have made students less able to concentrate.” Use cautious language and at least one concession.',
+      'Write a 120–260 word academic paragraph on the following claim: “Digital tools have made students less able to concentrate.” Use cautious language and at least one concession.',
     promptAr: 'اكتب فقرة أكاديمية من ١٥٠–٢٠٠ كلمة عن ادعاء: «الأدوات الرقمية قللت قدرة الطلاب على التركيز.» استخدم لغة حذرة واعتراض واحد على الأقل.',
     example:
       'Although it is often claimed that digital tools have reduced students’ capacity to concentrate, the evidence is more nuanced than headlines suggest. Research on attention generally distinguishes between distraction and habituation: students may switch tasks more frequently, yet they also develop strategies for managing multiple sources of information. This does not mean that tools are harmless. Several studies associate frequent notification checking with poorer recall during study sessions, and these effects are likely to be strongest among inexperienced users. However, framing the issue as a decline in concentration risks overlooking environmental factors, including class size and assessment design, which also shape attention. A more defensible conclusion is that digital tools change the conditions of concentration rather than eliminate the ability itself, and that institutions should therefore teach deliberate attention management instead of simply restricting devices.',
@@ -214,7 +214,7 @@ export const writingTasks: WritingTask[] = [
     titleAr: 'تحديث حالة احترافي',
     level: 'b2',
     type: 'professional',
-    prompt: 'Write a 100–150 word status update for a project. Include: what is done, what is blocked, what you need from the manager, and a realistic next deadline.',
+    prompt: 'Write a 80–220 word status update for a project. Include: what is done, what is blocked, what you need from the manager, and a realistic next deadline.',
     promptAr: 'اكتب تحديث حالة من ١٠٠–١٥٠ كلمة لمشروع. اذكر: اتعمل إيه، إيه المعطل، محتاج إيه من المدير، والموعد القادم الواقعي.',
     example:
       'Hi Nour,\n\nQuick update on the onboarding redesign.\n\nDone: the new welcome email sequence is written and approved. We also finished the first usability test with five users.\n\nBlocked: the analytics team cannot share historical completion data until next week, so we cannot finalise the success metrics yet.\n\nNeed from you: approval to run two more usability tests with new hires from the operations team.\n\nNext deadline: a draft summary by Thursday 14:00. If the data arrives late, I will still send the qualitative findings on time and add the numbers afterwards.\n\nBest,\nOmar',

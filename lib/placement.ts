@@ -1,5 +1,6 @@
 import type { CEFR } from '@/lib/types';
 import { placementQuestions, placementWeight, PLACEMENT_MAX_SCORE } from '@/data/placement';
+import { courses } from '@/data/courses';
 
 export type PlacementComputation = {
   score: number;
@@ -10,6 +11,8 @@ export type PlacementComputation = {
   strengths: string[];
   weaknesses: string[];
   recommendedCourse: string;
+  /** URL-safe slug of `recommendedCourse` — this is what /courses/[slug] needs. */
+  recommendedCourseSlug: string;
   bandIndex: number;
 };
 
@@ -36,15 +39,20 @@ export function computePlacement(answers: (number | null)[]): PlacementComputati
     listening: { correct: 0, total: 0 },
   };
   let highestCorrectBand = 0;
-  const bandWeights = [1, 2, 3, 4, 5];
+
+  /**
+   * Question → CEFR band (index into `levels` below). Five questions per band,
+   * 30 total. The old cut-offs were 6/12/19/25, which placed the last five
+   * questions (one C1, four C2) in band 4 — so the "you must answer something
+   * in this band" gate made C2 unreachable even with a perfect paper.
+   */
+  const bandFor = (i: number) => Math.min(6, Math.floor(i / 5));
 
   placementQuestions.forEach((q, i) => {
-    const w = placementWeight(i);
     const isCorrect = answers[i] === q.answerIndex;
     if (isCorrect) {
-      score += w;
-      const bandIdx = i < 6 ? 0 : i < 12 ? 1 : i < 19 ? 2 : i < 25 ? 3 : 4;
-      highestCorrectBand = Math.max(highestCorrectBand, bandIdx);
+      score += placementWeight(i);
+      highestCorrectBand = Math.max(highestCorrectBand, bandFor(i));
     }
     skillTotals[q.skill].total += 1;
     if (isCorrect) skillTotals[q.skill].correct += 1;
@@ -55,6 +63,8 @@ export function computePlacement(answers: (number | null)[]): PlacementComputati
   // Bands: weighted percent → CEFR. Additional gate: you must answer at
   // least one question correctly at a band to be placed above the one below.
   let bandIndex = percent >= 88 ? 6 : percent >= 74 ? 5 : percent >= 58 ? 4 : percent >= 40 ? 3 : percent >= 24 ? 2 : percent >= 12 ? 1 : 0;
+  // The gate stops a lucky guess low down from placing you at the top, while
+  // still letting a genuinely perfect paper (highestCorrectBand = 6) reach C2.
   bandIndex = Math.min(bandIndex, highestCorrectBand + 1);
 
   const levels: CEFR[] = ['pre-a1', 'a1', 'a2', 'b1', 'b2', 'c1', 'c2'];
@@ -71,6 +81,11 @@ export function computePlacement(answers: (number | null)[]): PlacementComputati
   const strengths = entries.filter(([, v]) => v.total > 0 && v.percent >= 70).map(([k]) => SKILL_LABEL[k].en);
   const weaknesses = entries.filter(([, v]) => v.total > 0 && v.percent < 60).map(([k]) => SKILL_LABEL[k].en);
 
+  /**
+   * `recommendedCourse` has always been a *course id* (`course-a2-elementary`),
+   * but every consumer links to `/courses/{slug}`. The two only match for the
+   * older ids, so translate here once and keep the id in the API payload.
+   */
   const recommendedCourse =
     level === 'pre-a1'
       ? 'course-pre-a1-starter'
@@ -85,6 +100,7 @@ export function computePlacement(answers: (number | null)[]): PlacementComputati
               : level === 'c1'
                 ? 'course-c1-advanced'
                 : 'course-c2-proficiency';
+  const recommendedCourseSlug = courses.find((c) => c.id === recommendedCourse)?.slug ?? '';
 
   return {
     score,
@@ -95,6 +111,7 @@ export function computePlacement(answers: (number | null)[]): PlacementComputati
     strengths,
     weaknesses: weaknesses.length ? weaknesses : ['None — keep reviewing all skills'],
     recommendedCourse,
+    recommendedCourseSlug,
     bandIndex,
   };
 }

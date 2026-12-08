@@ -61,6 +61,7 @@ import { blogPosts } from '@/data/blog';
 import { phrasalVerbs, irregularVerbs, studyPlan } from '@/data/reference';
 import { achievements } from '@/data/achievements';
 import { placementQuestions } from '@/data/placement';
+import { computePlacement } from '@/lib/placement';
 import { searchIndex, searchDocs } from '@/lib/search';
 import type { CEFR, Question } from '@/lib/types';
 
@@ -304,6 +305,50 @@ test('placement questions carry an answerIndex within range', () => {
     for (const key of ['skill', 'level', 'prompt', 'explanation'] as const) assert((q as unknown as Record<string, string>)[key], `${q.id}: missing ${key}`);
   }
   assert(placementQuestions.length === 30, `expected 30 placement questions, found ${placementQuestions.length}`);
+});
+
+test('placement answer key is not always the first option', () => {
+  // Regression: every question used to store the correct answer at index 0, so
+  // "always tap A" produced 30/30 and a C1 placement.
+  const positions = placementQuestions.map((q) => q.answerIndex);
+  const distinct = new Set(positions);
+  assert(distinct.size >= 3, `answer positions only ${[...distinct].join(',')} — the key is guessable`);
+  const atZero = positions.filter((p) => p === 0).length;
+  assert(atZero <= positions.length * 0.4, `${atZero}/${positions.length} answers sit at index 0`);
+});
+
+test('placement anchors a CEFR level and recommends a real course slug', () => {
+  const allWrong = computePlacement(Array(placementQuestions.length).fill(null));
+  const allRight = computePlacement(placementQuestions.map((q) => q.answerIndex));
+  const mixed = computePlacement(placementQuestions.map((q, i) => (i < 12 ? q.answerIndex : (q.answerIndex + 1) % q.options.length)));
+  eq(allWrong.level, 'pre-a1', 'no correct answers must not place above Pre-A1');
+  eq(allRight.level, 'c2', 'a perfect paper must top out at C2');
+  assert(allWrong.score < mixed.score && mixed.score < allRight.score, 'more correct answers must score higher');
+  for (const r of [allWrong, mixed, allRight]) {
+    const course = courses.find((c) => c.slug === r.recommendedCourseSlug);
+    assert(course, `${r.level}: recommendedCourseSlug "${r.recommendedCourseSlug}" is not a real course slug`);
+    eq(course.id, r.recommendedCourse, `${r.level}: recommendedCourse id and slug disagree`);
+  }
+});
+
+test('writing tasks state a word range that matches their limits', () => {
+  // The prompt used to say "90–140 words" while the checker enforced 70–200,
+  // so a learner could follow the instructions and still be marked wrong.
+  const bad: string[] = [];
+  for (const t of writingTasks) {
+    const m = t.prompt.match(/(\d+)\s*[–-]\s*(\d+)\s*words?/i);
+    if (m && (Number(m[1]) !== t.minWords || Number(m[2]) !== t.maxWords)) bad.push(`${t.slug}: prompt ${m[0]} vs limits ${t.minWords}–${t.maxWords}`);
+    if (t.minWords >= t.maxWords) bad.push(`${t.slug}: min >= max`);
+  }
+  eq(bad, [], 'writing prompt word ranges disagree with the checker');
+});
+
+test('parent registration links the child to the parent record', () => {
+  // Regression: the child row was created with parentId: undefined, so the
+  // Parent Dashboard said "No child profiles yet" straight after signup.
+  const route = read('app/api/auth/register/route.ts');
+  assert(/const parentId = data\.role === 'parent' \? id : undefined/.test(route), 'parent registration must use the parent row id');
+  assert(!/const parentId = undefined/.test(route), 'parentId must not be hard-coded to undefined');
 });
 
 // ══ 4. Vocabulary & dictionary ═════════════════════════════════════════════
@@ -594,9 +639,14 @@ test('the accessibility audit exists and covers every public page', () => {
 });
 
 test('special app files exist', () => {
-  for (const f of ['app/not-found.tsx', 'app/error.tsx', 'app/global-error.tsx', 'app/loading.tsx', 'app/opengraph-image.tsx', 'app/sitemap.ts', 'app/robots.ts', 'app/icon.svg', 'app/layout.tsx']) {
+  // There is deliberately no app/loading.tsx: a root Suspense boundary streamed a
+  // short spinner for every public route and the real page then replaced it
+  // (CLS 0.23 on the homepage, and no page content in the HTML at all). The
+  // authenticated areas keep their own loading states instead.
+  for (const f of ['app/not-found.tsx', 'app/error.tsx', 'app/global-error.tsx', 'app/(app)/loading.tsx', 'app/(account)/loading.tsx', 'app/opengraph-image.tsx', 'app/sitemap.ts', 'app/robots.ts', 'app/icon.svg', 'app/layout.tsx']) {
     assert(existsSync(join(root, f)), `missing ${f}`);
   }
+  assert(!existsSync(join(root, 'app/loading.tsx')), 'a root loading.tsx would ship a spinner instead of the page HTML');
 });
 
 test('internal links in content resolve to a page that exists', () => {

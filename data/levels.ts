@@ -3,6 +3,7 @@ import type { CEFR } from '@/lib/types';
 export type LevelGuide = {
   id: CEFR;
   title: string;
+  titleAr: string;
   subtitle: string;
   subtitleAr: string;
   canDo: string[];
@@ -20,6 +21,7 @@ export const levelGuides: LevelGuide[] = [
   {
     id: 'pre-a1',
     title: 'Pre-A1 · Starter',
+    titleAr: 'Pre-A1 · البداية',
     subtitle: 'First words, first sentences',
     subtitleAr: 'أول كلمات وأول جمل',
     canDo: ['Recognise the alphabet and simple sounds', 'Introduce yourself with one or two sentences', 'Understand very short, slow speech', 'Read short words and signs'],
@@ -35,6 +37,7 @@ export const levelGuides: LevelGuide[] = [
   {
     id: 'a1',
     title: 'A1 · Beginner',
+    titleAr: 'A1 · مبتدئ',
     subtitle: 'Survive and introduce yourself',
     subtitleAr: 'اتعامل وعرّف بنفسك',
     canDo: ['Ask and answer simple personal questions', 'Order food and ask for directions', 'Write a short message or form', 'Understand familiar everyday expressions'],
@@ -50,6 +53,7 @@ export const levelGuides: LevelGuide[] = [
   {
     id: 'a2',
     title: 'A2 · Elementary',
+    titleAr: 'A2 · أساسي',
     subtitle: 'Daily life and travel',
     subtitleAr: 'حياة يومية وسفر',
     canDo: ['Handle hotels, airports and shops', 'Describe past events and ongoing actions', 'Compare people, places and things', 'Write informal emails and messages'],
@@ -65,6 +69,7 @@ export const levelGuides: LevelGuide[] = [
   {
     id: 'b1',
     title: 'B1 · Intermediate',
+    titleAr: 'B1 · متوسط',
     subtitle: 'Work, study and independence',
     subtitleAr: 'شغل ودراسة واستقلال',
     canDo: ['Interview and answer behaviour questions', 'Deal with most travel situations', 'Write structured emails and short reports', 'Understand the main idea of clear, longer speech'],
@@ -80,6 +85,7 @@ export const levelGuides: LevelGuide[] = [
   {
     id: 'b2',
     title: 'B2 · Upper Intermediate',
+    titleAr: 'B2 · فوق المتوسط',
     subtitle: 'Fluency and argument',
     subtitleAr: 'طلاقة وجدال',
     canDo: ['Argue a position with evidence', 'Present at work or in a seminar', 'Understand detailed articles and talks', 'Write opinion essays and formal reports'],
@@ -95,6 +101,7 @@ export const levelGuides: LevelGuide[] = [
   {
     id: 'c1',
     title: 'C1 · Advanced',
+    titleAr: 'C1 · متقدم',
     subtitle: 'Precision and register',
     subtitleAr: 'دقة ومستوى لغوي',
     canDo: ['Speak fluently with few obvious errors', 'Adjust tone for different audiences', 'Read complex, abstract texts', 'Write cohesive, well-structured arguments'],
@@ -110,6 +117,7 @@ export const levelGuides: LevelGuide[] = [
   {
     id: 'c2',
     title: 'C2 · Proficiency',
+    titleAr: 'C2 · إتقان',
     subtitle: 'Near-native command',
     subtitleAr: 'تحكم قريب من الأصليين',
     canDo: ['Understand virtually everything with ease', 'Express subtle shades of meaning', 'Adapt style across literary and professional contexts', 'Handle unfamiliar topics with confidence'],
