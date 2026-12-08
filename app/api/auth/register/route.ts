@@ -48,7 +48,7 @@ export async function POST(req: Request) {
   const id = newId('user');
 
   // A parent registration also creates the supervised child profile.
-  const parentId = data.role === 'parent' ? id : undefined;
+  const parentId = undefined;
 
   const user: StoredUser = {
     id,

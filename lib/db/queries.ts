@@ -485,7 +485,7 @@ export async function getMissions(userId: string): Promise<DailyMission[]> {
 
 export async function listChildren(parentId: string): Promise<PublicUser[]> {
   const data = await db();
-  return data.users.filter((u) => u.parentId === parentId).map(toPublicUser);
+  return data.users.filter((u) => u.parentId === parentId && u.id !== parentId).map(toPublicUser);
 }
 
 export async function createChild(parentId: string, input: { name: string; age: number; email: string; passwordHash: string }): Promise<PublicUser> {

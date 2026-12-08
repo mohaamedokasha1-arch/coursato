@@ -7,6 +7,7 @@ import { placementQuestions } from '@/data/placement';
 import { useI18n } from '@/lib/locale-context';
 import { cn, levelLabel, pct } from '@/lib/utils';
 import { courses } from '@/data/courses';
+import { skillLabel } from '@/lib/placement';
 import type { PlacementComputation } from '@/lib/placement';
 import { speak as speakText } from '@/lib/audio';
 
@@ -84,6 +85,9 @@ export function PlacementTest() {
   if (phase === 'result' && result) {
     const rec = result.recommendedCourse;
     const recCourse = courses.find((c) => c.slug === rec);
+    const skillRows = Object.entries(result.breakdown) as [keyof typeof result.breakdown, { correct: number; total: number; percent: number }][];
+    const strengthLabels = skillRows.filter(([, v]) => v.total > 0 && v.percent >= 70).map(([k]) => skillLabel(k, locale));
+    const gapLabels = skillRows.filter(([, v]) => v.total > 0 && v.percent < 70).map(([k]) => skillLabel(k, locale));
     const levels = ['pre-a1', 'a1', 'a2', 'b1', 'b2', 'c1', 'c2'];
     return (
       <div className="mx-auto max-w-3xl space-y-5">
@@ -112,7 +116,7 @@ export function PlacementTest() {
               {Object.entries(result.breakdown).map(([skill, v]) => (
                 <li key={skill}>
                   <div className="flex items-center justify-between text-[11.5px] font-semibold">
-                    <span className="capitalize text-navy-900">{skill}</span>
+                    <span className="text-navy-900">{skillLabel(skill as keyof typeof result.breakdown, locale)}</span>
                     <span className="text-ink-500">{v.correct}/{v.total} · {v.percent}%</span>
                   </div>
                   <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-ink-100">
@@ -125,9 +129,9 @@ export function PlacementTest() {
           <div className="card p-5">
             <h2 className="text-[12px] font-extrabold uppercase tracking-wider text-ink-400">{locale === 'ar' ? 'القوة والضعف' : 'Strengths & gaps'}</h2>
             <p className="mt-2 text-[11px] font-bold uppercase tracking-wider text-mint-700">{locale === 'ar' ? 'نقاط قوة' : 'Strengths'}</p>
-            <p className="text-[12.5px] text-ink-700">{result.strengths.length ? result.strengths.join(', ') : locale === 'ar' ? 'لسه محتاجين نشوف — كمّل تدريب.' : 'Not enough evidence yet — keep practising.'}</p>
+            <p className="text-[12.5px] text-ink-700">{strengthLabels.length ? strengthLabels.join('، ') : locale === 'ar' ? 'لسه محتاجين نشوف — كمّل تدريب.' : 'Not enough evidence yet — keep practising.'}</p>
             <p className="mt-3 text-[11px] font-bold uppercase tracking-wider text-coral-700">{locale === 'ar' ? 'محتاجة شغل' : 'Focus areas'}</p>
-            <p className="text-[12.5px] text-ink-700">{result.weaknesses.join(', ')}</p>
+            <p className="text-[12.5px] text-ink-700">{gapLabels.length ? gapLabels.join('، ') : locale === 'ar' ? 'مفيش نقطة ضعف واضحة — راجع كل المهارات.' : 'No clear gap yet — keep reviewing every skill.'}</p>
             <div className="mt-4 rounded-xl bg-ink-50 p-3">
               <p className="text-[11px] font-bold uppercase tracking-wider text-ink-400">{locale === 'ar' ? 'الدورة المقترحة' : 'Recommended course'}</p>
               <p className="mt-0.5 text-[13px] font-bold text-navy-900">{recCourse ? (locale === 'ar' ? recCourse.titleAr : recCourse.title) : rec.replace(/-/g, ' ')}</p>
