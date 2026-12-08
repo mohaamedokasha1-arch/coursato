@@ -44,6 +44,7 @@ export function formatDate(iso: string, locale: 'en' | 'ar') {
       day: 'numeric',
       month: 'short',
       year: 'numeric',
+      timeZone: 'Africa/Cairo',
     }).format(new Date(iso));
   } catch {
     return iso.slice(0, 10);

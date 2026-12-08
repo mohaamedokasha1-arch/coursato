@@ -6,6 +6,7 @@ import { ArrowLeft, ArrowRight, CheckCircle2, Headphones, RotateCcw, Save, Volum
 import { placementQuestions } from '@/data/placement';
 import { useI18n } from '@/lib/locale-context';
 import { cn, levelLabel, pct } from '@/lib/utils';
+import { courses } from '@/data/courses';
 import type { PlacementComputation } from '@/lib/placement';
 import { speak as speakText } from '@/lib/audio';
 
@@ -82,6 +83,7 @@ export function PlacementTest() {
 
   if (phase === 'result' && result) {
     const rec = result.recommendedCourse;
+    const recCourse = courses.find((c) => c.slug === rec);
     const levels = ['pre-a1', 'a1', 'a2', 'b1', 'b2', 'c1', 'c2'];
     return (
       <div className="mx-auto max-w-3xl space-y-5">
@@ -95,7 +97,7 @@ export function PlacementTest() {
             {levels.map((l) => (
               <div key={l} className="flex-1">
                 <div className={cn('h-2 rounded-full', l === result.level ? 'bg-royal-600' : levels.indexOf(l) < levels.indexOf(result.level) ? 'bg-mint-400' : 'bg-ink-200')} />
-                <p className={cn('mt-1 text-[9px] font-bold uppercase', l === result.level ? 'text-royal-700' : 'text-ink-400')}>{l}</p>
+                <p className={cn('mt-1 text-[9px] font-bold uppercase', l === result.level ? 'text-royal-700' : 'text-ink-400')}>{l.toUpperCase()}</p>
               </div>
             ))}
           </div>
@@ -128,7 +130,7 @@ export function PlacementTest() {
             <p className="text-[12.5px] text-ink-700">{result.weaknesses.join(', ')}</p>
             <div className="mt-4 rounded-xl bg-ink-50 p-3">
               <p className="text-[11px] font-bold uppercase tracking-wider text-ink-400">{locale === 'ar' ? 'الدورة المقترحة' : 'Recommended course'}</p>
-              <p className="mt-0.5 text-[13px] font-bold text-navy-900">{rec.replace(/-/g, ' ')}</p>
+              <p className="mt-0.5 text-[13px] font-bold text-navy-900">{recCourse ? (locale === 'ar' ? recCourse.titleAr : recCourse.title) : rec.replace(/-/g, ' ')}</p>
               <Link href={`/courses/${rec}`} className="mt-1 inline-flex items-center gap-1 text-[11.5px] font-bold text-royal-700 hover:underline">
                 {locale === 'ar' ? 'افتح الدورة' : 'Open course'} <ArrowRight className="h-3 w-3 rtl:rotate-180" aria-hidden />
               </Link>

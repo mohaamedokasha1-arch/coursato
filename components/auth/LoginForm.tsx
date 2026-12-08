@@ -15,6 +15,8 @@ const DEMO: { role: DemoRole; labelEn: string; labelAr: string }[] = [
   { role: 'admin', labelEn: 'Admin', labelAr: 'أدمن' },
 ];
 
+const SHOW_DEMO = process.env.NODE_ENV !== 'production';
+
 export function LoginForm({ next }: { next?: string }) {
   const { locale, t } = useI18n();
   const router = useRouter();
@@ -106,6 +108,8 @@ export function LoginForm({ next }: { next?: string }) {
         </button>
       </form>
 
+      {SHOW_DEMO && (
+        <>
       <div className="my-5 flex items-center gap-3">
         <span className="h-px flex-1 bg-ink-100" aria-hidden />
         <span className="text-[10.5px] font-extrabold uppercase tracking-wider text-ink-400">{t('auth.orDemo')}</span>
@@ -126,6 +130,8 @@ export function LoginForm({ next }: { next?: string }) {
         ))}
       </div>
       <p className="mt-3 text-[10.5px] leading-4 text-ink-400">{t('auth.demoNote')}</p>
+        </>
+      )}
     </>
   );
 }
