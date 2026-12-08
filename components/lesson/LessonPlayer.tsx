@@ -136,7 +136,10 @@ export function LessonPlayer(props: LessonPlayerProps) {
             <button
               key={id}
               type="button"
-              onClick={() => setStep(id as Step)}
+              onClick={() => {
+                setStep(id as Step);
+                if (id === 'done' && !finished && !saving) void complete();
+              }}
               disabled={id === 'practice' && practiceCount === 0}
               aria-current={step === id ? 'step' : undefined}
               className={cn(

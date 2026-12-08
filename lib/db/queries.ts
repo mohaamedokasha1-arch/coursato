@@ -297,6 +297,7 @@ export async function completeLesson(input: {
   return tx(seed, (data) => {
     const at = new Date().toISOString();
     const existing = data.lessonProgress.find((l) => l.userId === input.userId && l.courseId === input.courseId && l.lessonId === input.lessonId);
+    const wasCompleted = existing?.status === 'completed';
     if (existing) {
       existing.status = 'completed';
       existing.score = input.score ?? existing.score;
@@ -331,6 +332,22 @@ export async function completeLesson(input: {
     // enroll implicitly
     if (!data.enrollments.some((e) => e.userId === input.userId && e.courseId === input.courseId)) {
       data.enrollments.push({ userId: input.userId, courseId: input.courseId, at });
+    }
+
+    // Missions: a freshly completed lesson counts toward the daily lesson and minutes
+    if (!wasCompleted) {
+      const today = todayISO();
+      let missions = data.missions.filter((m) => m.userId === input.userId && m.date === today);
+      if (!missions.length) {
+        const u = data.users.find((x) => x.id === input.userId);
+        missions = buildDailyMissions(input.userId, u?.audience ?? 'adults', today);
+        data.missions.push(...missions);
+      }
+      for (const m of missions) {
+        if (m.claimed) continue;
+        if (m.key === 'one-lesson') m.progress = Math.min(m.target, m.progress + 1);
+        if (m.key === 'fifteen-minutes') m.progress = Math.min(m.target, m.progress + input.minutes);
+      }
     }
 
     const newAch = checkAchievements(data, input.userId);
@@ -385,6 +402,17 @@ export async function saveQuizAttempt(input: {
 }): Promise<void> {
   await tx(seed, (data) => {
     data.quizAttempts.push({ id: newId('quiz'), ...input, at: new Date().toISOString() });
+    const today = todayISO();
+    let missions = data.missions.filter((m) => m.userId === input.userId && m.date === today);
+    if (!missions.length) {
+      const u = data.users.find((x) => x.id === input.userId);
+      missions = buildDailyMissions(input.userId, u?.audience ?? 'adults', today);
+      data.missions.push(...missions);
+    }
+    for (const m of missions) {
+      if (m.claimed) continue;
+      if (m.key === 'one-quiz') m.progress = Math.min(m.target, m.progress + 1);
+    }
     checkAchievements(data, input.userId);
   });
 }
@@ -392,6 +420,17 @@ export async function saveQuizAttempt(input: {
 export async function setWordProgress(userId: string, wordId: string, status: 'learning' | 'known'): Promise<VocabProgressRecord> {
   return tx(seed, (data) => {
     const now = new Date();
+    const today = todayISO();
+    let missions = data.missions.filter((m) => m.userId === userId && m.date === today);
+    if (!missions.length) {
+      const u = data.users.find((x) => x.id === userId);
+      missions = buildDailyMissions(userId, u?.audience ?? 'adults', today);
+      data.missions.push(...missions);
+    }
+    for (const m of missions) {
+      if (m.claimed) continue;
+      if (m.key === 'ten-words' || m.key === 'kids-word') m.progress = Math.min(m.target, m.progress + 1);
+    }
     const existing = data.vocabProgress.find((v) => v.userId === userId && v.wordId === wordId);
     const intervals = [1, 2, 4, 7, 15, 30];
     if (existing) {
