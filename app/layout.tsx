@@ -3,6 +3,7 @@ import { cookies } from 'next/headers';
 import './globals.css';
 import { LocaleProvider } from '@/lib/locale-context';
 import { Header } from '@/components/layout/Header';
+import { ChunkReload } from '@/components/system/ChunkReload';
 import { Footer } from '@/components/layout/Footer';
 import { LOCALE_COOKIE, ensureLocale } from '@/lib/server-locale';
 import { orgJsonLd } from '@/lib/seo';
@@ -56,6 +57,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   return (
     <html lang={locale === 'ar' ? 'ar-EG' : 'en'} dir={locale === 'ar' ? 'rtl' : 'ltr'} suppressHydrationWarning>
       <body>
+        <ChunkReload />
         <JsonLd data={orgJsonLd()} />
         <LocaleProvider initialLocale={locale}>
           <Header user={user} unread={unread} />
