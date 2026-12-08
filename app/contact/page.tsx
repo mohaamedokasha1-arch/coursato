@@ -31,9 +31,6 @@ export default async function ContactPage() {
               <li className="flex items-start gap-2.5"><Clock className="mt-0.5 h-4 w-4 shrink-0 text-royal-600" aria-hidden /> <span><span className="block font-bold text-navy-950">{pick(locale, 'Sun–Thu, 10:00–18:00', 'الأحد–الخميس، ١٠:٠٠–١٨:٠٠')}</span><span className="text-[10.5px] text-ink-400">{pick(locale, 'Cairo time · replies within 2 working days', 'بتوقيت القاهرة · رد خلال يومين عمل')}</span></span></li>
               <li className="flex items-start gap-2.5"><MapPin className="mt-0.5 h-4 w-4 shrink-0 text-royal-600" aria-hidden /> <span><span className="block font-bold text-navy-950">{pick(locale, 'Alexandria, Egypt', 'الإسكندرية، مصر')}</span><span className="text-[10.5px] text-ink-400">{pick(locale, 'Remote-first team', 'فريق عن بُعد')}</span></span></li>
             </ul>
-            <p className="mt-3 rounded-xl bg-ink-50 px-3 py-2 text-[10.5px] leading-4 text-ink-500">
-              {pick(locale, 'These addresses are placeholders for the demo build. Replace them with your real support inbox before launch.', 'العناوين دي أمثلة للنسخة التجريبية. استبدلها بصندوق الدعم الحقيقي قبل الإطلاق.')}
-            </p>
           </div>
           <div className="rounded-2xl bg-navy-950 p-4 text-white">
             <h2 className="text-[11px] font-extrabold uppercase tracking-wider text-sky-300">{pick(locale, 'Check these first', 'شوف دول الأول')}</h2>
