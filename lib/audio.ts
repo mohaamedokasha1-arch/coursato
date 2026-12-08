@@ -3,17 +3,11 @@
 /**
  * One place for speech playback across the app.
  *
- * Every component used to call `speechSynthesis` with its own copy of the same
- * twenty lines, which meant a silent failure wherever voices had not loaded yet.
- * This module is the single entry point:
- *
- *   speak(text, opts)  - queue an utterance, returns false when no speech engine
- *                        exists so the caller can show the text instead
- *   stopSpeaking()     - cancel anything playing
- *   ttsAvailable()     - whether this browser can speak at all
- *
- * A component that gets `false` must show the text to the learner; sound is never
- * the only way to use an exercise.
+ * Pre-recorded mp3 clips live in /public/audio and are listed in
+ * /audio/manifest.json (hash -> text). When a clip exists for a phrase we play
+ * the file; otherwise we fall back to the browser voice; and when neither is
+ * possible `speak()` returns false so the caller can show the text instead.
+ * Sound is never the only way to use an exercise.
  */
 
 export type SpeakOptions = {
@@ -23,6 +17,41 @@ export type SpeakOptions = {
   volume?: number;
   onEnd?: () => void;
 };
+
+let byText: Map<string, string> | null = null;
+let loading: Promise<void> | null = null;
+
+function normalize(text: string): string {
+  return text.trim().toLowerCase().replace(/\s+/g, ' ');
+}
+
+/** Load the clip manifest once per page. Safe to call often. */
+export function loadAudioManifest(): Promise<void> {
+  if (byText) return Promise.resolve();
+  if (loading) return loading;
+  loading = fetch('/audio/manifest.json')
+    .then((res) => (res.ok ? res.json() : {}))
+    .then((data: Record<string, string>) => {
+      const map = new Map<string, string>();
+      for (const [hash, text] of Object.entries(data)) {
+        if (text) map.set(normalize(text), `/audio/${hash}.mp3`);
+      }
+      byText = map;
+    })
+    .catch(() => {
+      byText = new Map();
+    });
+  return loading;
+}
+
+/** Path of the recorded clip for this phrase, when one exists. */
+export function audioSrcFor(text: string): string | undefined {
+  if (!byText) {
+    void loadAudioManifest();
+    return undefined;
+  }
+  return byText.get(normalize(text));
+}
 
 function synth(): SpeechSynthesis | null {
   if (typeof window === 'undefined' || !('speechSynthesis' in window)) return null;
@@ -47,14 +76,12 @@ export function stopSpeaking(): void {
   }
 }
 
-/** Queue `text` for speech. Returns false when the browser cannot speak. */
-export function speak(text: string, opts: SpeakOptions = {}): boolean {
+function speakWithVoice(text: string, opts: SpeakOptions): boolean {
   const s = synth();
-  const body = text?.trim();
-  if (!s || !body) return false;
+  if (!s) return false;
   try {
     s.cancel();
-    const u = new SpeechSynthesisUtterance(body);
+    const u = new SpeechSynthesisUtterance(text);
     u.lang = opts.lang ?? 'en-GB';
     u.rate = opts.rate ?? 0.9;
     if (opts.pitch !== undefined) u.pitch = opts.pitch;
@@ -72,4 +99,31 @@ export function speak(text: string, opts: SpeakOptions = {}): boolean {
   } catch {
     return false;
   }
+}
+
+/** Play the recorded clip when we have one, else speak, else return false. */
+export function speak(text: string, opts: SpeakOptions = {}): boolean {
+  const body = text?.trim();
+  if (!body) return false;
+  const src = audioSrcFor(body);
+  if (src) {
+    try {
+      const audio = new Audio(src);
+      if (opts.rate) audio.playbackRate = Math.min(1.5, Math.max(0.6, opts.rate));
+      if (opts.volume !== undefined) audio.volume = opts.volume;
+      if (opts.onEnd) audio.onended = () => opts.onEnd?.();
+      const played = audio.play();
+      if (played && typeof played.catch === 'function') {
+        played.catch(() => speakWithVoice(body, opts));
+      }
+      return true;
+    } catch {
+      return speakWithVoice(body, opts);
+    }
+  }
+  return speakWithVoice(body, opts);
+}
+
+if (typeof window !== 'undefined') {
+  void loadAudioManifest();
 }
