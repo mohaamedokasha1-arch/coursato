@@ -13,11 +13,15 @@ import { blogPosts } from '@/data/blog';
 
 const base = siteUrl();
 
+// Fixed sitemap date. Bump this when the public content actually changes.
+// (A per-request timestamp made every URL look modified on every fetch,
+// so Google ignored lastmod entirely.)
+const LAST_MODIFIED = new Date('2026-12-08T00:00:00.000Z');
+
 export default function sitemap(): MetadataRoute.Sitemap {
-  const now = new Date().toISOString();
   const url = (path: string, priority: number, freq: MetadataRoute.Sitemap[number]['changeFrequency'] = 'weekly') => ({
     url: `${base}${path}`,
-    lastModified: now,
+    lastModified: LAST_MODIFIED,
     changeFrequency: freq,
     priority,
   });
@@ -41,7 +45,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
     url('/contact', 0.4, 'yearly'),
     url('/privacy', 0.2, 'yearly'),
     url('/terms', 0.2, 'yearly'),
-    url('/login', 0.3, 'yearly'),
     url('/register', 0.5, 'yearly'),
 
     // Catalogue
