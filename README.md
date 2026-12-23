@@ -2,6 +2,8 @@
 
 **Learn More. Speak Better. Go Further.**
 
+**Live site:** https://courseno.mohaamedokasha1.workers.dev
+
 A bilingual (English + Arabic) English-learning academy for kids, teens and adults, covering CEFR
 Pre-A1 → C2. Built with Next.js 15 App Router, React 19, TypeScript (strict) and Tailwind.
 Learners can start from zero onboarding: no paid APIs, no analytics, no ads, and no external
