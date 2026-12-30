@@ -83,6 +83,12 @@ export function Footer() {
         </div>
         <div className="mt-10 flex flex-col gap-3 border-t border-white/10 pt-6 text-xs text-white/40 sm:flex-row sm:items-center sm:justify-between">
           <p>© {new Date().getFullYear()} COURSENO. {t('footer.rights')}</p>
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+            <span className="text-white/30">{locale === 'ar' ? 'مواقعنا' : 'Our sites'}</span>
+            <a href="https://piclizer.pages.dev" target="_blank" rel="noopener noreferrer" className="transition hover:text-white">Piclizer</a>
+            <a href="https://nemo-live-kora.mohaamedokasha1.workers.dev" target="_blank" rel="noopener noreferrer" className="transition hover:text-white">NEMO كورة</a>
+            <a href="https://cinema-elarab.pages.dev" target="_blank" rel="noopener noreferrer" className="transition hover:text-white">سينما العرب</a>
+          </div>
           <p>{t('footer.built')}</p>
         </div>
       </div>
