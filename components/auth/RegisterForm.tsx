@@ -50,7 +50,9 @@ export function RegisterForm() {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          name,
+          // Kids sign up without a separate adult name field: the child's name is
+          // the account name.
+          name: isKidAccount ? childName.trim() : name,
           email,
           password,
           role,
