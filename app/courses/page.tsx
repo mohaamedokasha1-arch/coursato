@@ -1,5 +1,6 @@
 import { PageHeader } from '@/components/ui';
 import { Catalogue } from '@/components/courses/Catalogue';
+import { SchoolTrack } from '@/components/curriculum/SchoolTrack';
 import { getAllCourses } from '@/lib/db/queries';
 import { games } from '@/data/games';
 import { kidsUnits } from '@/data/kids-units';
@@ -29,6 +30,7 @@ export default async function CoursesPage() {
         tone="soft"
       />
       <div className="container-x py-12">
+        <SchoolTrack />
         <Catalogue items={adult} />
         <div className="mt-12 rounded-2xl border border-grape-200 bg-grape-50/40 p-5 sm:flex sm:items-center sm:justify-between">
           <div className="flex items-center gap-3">
