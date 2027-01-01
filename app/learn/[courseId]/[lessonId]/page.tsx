@@ -107,7 +107,18 @@ export default async function LessonPage({ params }: Params) {
       kidMode={course.audience === 'kids'}
     />
     <div className="container-x pb-12">
-      <TutorChat lesson={lesson.title} course={course.title} level={course.level} />
+      <TutorChat
+        lesson={lesson.title}
+        course={course.title}
+        level={course.level}
+        context={
+          grammar
+            ? `${grammar.title}\n${Array.isArray(grammar.explanation) ? grammar.explanation.join('\n') : grammar.explanation}`.slice(0, 3500)
+            : reading
+              ? `${reading.title}\n${String((reading as unknown as { passage?: string }).passage ?? '')}`.slice(0, 3500)
+              : undefined
+        }
+      />
     </div>
     </>
   );
