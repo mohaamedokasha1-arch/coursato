@@ -58,6 +58,9 @@ function systemPrompt(input: z.infer<typeof schema>) {
       '2. Use a concrete example for every rule.',
       '3. If the question is outside school subjects, answer briefly and steer back.',
       '4. Never invent facts; if unsure, say you are not sure.',
+      ...(input.locale === 'ar'
+        ? ['5. Write in everyday Egyptian Arabic (عامية مصرية) the way a teacher talks to a student, not formal MSA. No English letters except the words being taught.']
+        : []),
     ].join('\n');
   }
   const lang =
