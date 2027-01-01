@@ -18,7 +18,14 @@ export function pageMeta(opts: {
   return {
     title: opts.title,
     description: opts.description,
-    alternates: { canonical: url, languages: { en: url, ar: `${url}${url.includes('?') ? '&' : '?'}lang=ar` } },
+    alternates: {
+      canonical: url,
+      languages: {
+        en: `${siteUrl()}/en${opts.path === '/' ? '' : opts.path}`,
+        ar: `${siteUrl()}/ar${opts.path === '/' ? '' : opts.path}`,
+        'x-default': url,
+      },
+    },
     openGraph: {
       title: opts.title,
       description: opts.description,
