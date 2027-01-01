@@ -70,3 +70,10 @@
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
 }
+
+@layer components {
+  /* Scroll reveal: visible by default so the page never depends on JS. */
+  .reveal { opacity: 1; transform: none; }
+  .reveal-armed { opacity: 0; transform: translateY(14px); transition: opacity .55s cubic-bezier(.22,1,.36,1), transform .55s cubic-bezier(.22,1,.36,1); }
+  .reveal-armed.is-in { opacity: 1; transform: none; }
+}
