@@ -8,7 +8,7 @@ import { serverLocale, pick } from '@/lib/server-locale';
 import { pageMeta } from '@/lib/seo';
 
 export const metadata = pageMeta({
-  title: 'English Courses — Pre-A1 to C2 and Career English',
+  title: 'Courses — School curriculum Grade 1-12 plus English Pre-A1 to C2',
   description: 'Browse every COURSENO course: CEFR paths from Pre-A1 to C2, plus Interview English, Business English, Travel, Programming, Customer Service, Presentations and Academic English.',
   path: '/courses',
 });
@@ -20,7 +20,7 @@ export default async function CoursesPage() {
   return (
     <>
       <PageHeader
-        eyebrow="Course Catalogue"
+        eyebrow={pick(locale, 'Course Catalogue', 'كتالوج الدورات')}
         title={pick(locale, 'Every path, clearly mapped', 'كل المسارات واضحة قدامك')}
         text={pick(
           locale,
