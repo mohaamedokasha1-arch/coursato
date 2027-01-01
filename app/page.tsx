@@ -6,6 +6,7 @@ import { serverLocale, pick } from '@/lib/server-locale';
 import { translate } from '@/lib/i18n';
 import { adultCourses } from '@/data/courses';
 import { STAGES, SUBJECTS } from '@/lib/curriculum';
+import { HomeTutor } from '@/components/tutor/HomeTutor';
 import { kidsUnits } from '@/data/kids-units';
 import { grammarTopics } from '@/data/grammar';
 import { readingMaterials } from '@/data/reading';
@@ -247,6 +248,8 @@ export default async function HomePage() {
           </div>
         </div>
       </section>
+
+      <HomeTutor />
 
       {/* ── JOURNEY ──────────────────────────────────────────── */}
       <section className="section">
