@@ -36,9 +36,11 @@ const PRIVATE = [
   '/notifications',
 ];
 
-/** Every route here requires a session of some kind. Kids may open a lesson
- *  (their units link into /learn/course-kids/…), so /learn is session-guarded. */
-const SESSION_REQUIRED = [...PRIVATE, '/learn'];
+/** Every route here requires a session of some kind. Lessons are deliberately
+ *  NOT here: every lesson is open to visitors as a public sample so the site has
+ *  real content for people and for search engines. Progress still needs a
+ *  session, and the page shows a join prompt instead of saving anything. */
+const SESSION_REQUIRED = [...PRIVATE];
 
 /** Children must not reach the adult learner area, but their own lessons stay
  *  open — hence two lists rather than one. */
