@@ -43,8 +43,8 @@
   .btn-ghost { @apply btn text-navy-800 hover:bg-ink-100; }
   .btn-sun { @apply btn bg-sun-300 text-navy-950 shadow-sm hover:bg-sun-400; }
   .btn-kids { @apply btn rounded-2xl px-6 py-4 text-base font-extrabold shadow-kids transition active:translate-y-1 active:shadow-none; }
-  .card { @apply rounded-2xl border border-ink-200/70 bg-white shadow-card; }
-  .card-hover { @apply card transition duration-200 hover:-translate-y-0.5 hover:border-ink-300 hover:shadow-lift; }
+  .card { @apply rounded-3xl border border-ink-200/60 bg-white shadow-card; }
+  .card-hover { @apply card transition duration-300 hover:-translate-y-1 hover:border-royal-200 hover:shadow-lift; }
   .badge { @apply inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold; }
   .input { @apply w-full rounded-xl border border-ink-200 bg-white px-4 py-3 text-sm text-navy-900 placeholder:text-ink-400 focus:border-royal-400 focus:outline-none focus:ring-4 focus:ring-royal-100; }
   .label { @apply mb-1.5 block text-sm font-semibold text-navy-800; }
