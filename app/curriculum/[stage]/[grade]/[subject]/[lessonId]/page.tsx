@@ -66,7 +66,11 @@ export default async function CurriculumLessonPage({ params }: Params) {
         ))}
       </article>
 
-      <TutorChat lesson={title} course={`${subject.nameAr} · ${grade.labelAr}`} />
+      <TutorChat
+        lesson={title}
+        course={`${subject.nameAr} · ${grade.labelAr}`}
+        context={(body ?? []).join('\n\n').slice(0, 3500)}
+      />
 
       <div className="mt-8 flex items-center justify-between text-[12px] font-bold">
         <Link href={`/curriculum/${stage.id}/${grade.id}/${subject.id}`} className="inline-flex items-center gap-1 text-royal-700 hover:underline">
