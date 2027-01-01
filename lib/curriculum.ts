@@ -7,6 +7,8 @@
  * honestly instead of showing an empty shell.
  */
 
+import { MORE_CURRICULUM } from './curriculum-more';
+
 export type StageId = 'primary' | 'preparatory' | 'secondary';
 export type SubjectId = 'arabic' | 'math' | 'science' | 'english';
 
@@ -104,7 +106,7 @@ export function findGrade(stageId: string, gradeId: string) {
  * Units for one grade + subject. Only grades listed here have lessons; the rest
  * render an honest "content is being written" state instead of an empty page.
  */
-export const CURRICULUM: Record<string, Record<SubjectId, Unit[]>> = {
+const BASE_CURRICULUM: Record<string, Record<SubjectId, Unit[]>> = {
   p1: {
     arabic: [
       {
@@ -271,6 +273,12 @@ export const CURRICULUM: Record<string, Record<SubjectId, Unit[]>> = {
     ],
     english: [],
   },
+};
+
+/** Every grade's content: the seed above plus the grades added in curriculum-more. */
+export const CURRICULUM: Record<string, Record<SubjectId, Unit[]>> = {
+  ...BASE_CURRICULUM,
+  ...MORE_CURRICULUM,
 };
 
 /** Units for a grade + subject, or an empty list when that grade is not written yet. */
