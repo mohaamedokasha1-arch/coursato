@@ -10,6 +10,7 @@ const cols = [
     links: [
       { label: 'nav.kids', href: '/kids' },
       { label: 'nav.adults', href: '/adults' },
+      { label: 'nav.curriculum', href: '/curriculum' },
       { label: 'nav.courses', href: '/courses' },
       { label: 'home.levelsTitle', href: '/levels' },
       { label: 'nav.pricing', href: '/pricing' },
