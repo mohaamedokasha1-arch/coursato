@@ -1,6 +1,6 @@
 import type { MetadataRoute } from 'next';
 import { siteUrl } from '@/lib/seo';
-import { courses } from '@/data/courses';
+import { courses, courseLessons } from '@/data/courses';
 import { grammarTopics } from '@/data/grammar';
 import { readingMaterials } from '@/data/reading';
 import { listeningTracks } from '@/data/listening';
@@ -27,6 +27,10 @@ export default function sitemap(): MetadataRoute.Sitemap {
   });
 
   return [
+    // Lessons — open samples for visitors and crawlers
+    ...courses.flatMap((c) =>
+      courseLessons(c).map(({ lesson }) => url(`/learn/${c.id}/${lesson.id}`, 0.5, 'monthly')),
+    ),
     // Core public pages
     url('/', 1, 'daily'),
     url('/courses', 0.95, 'daily'),
