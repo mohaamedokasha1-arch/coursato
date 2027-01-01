@@ -1,7 +1,7 @@
 'use client';
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
-import { usePathname } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 import { LOCALE_COOKIE, Locale, dirFor, isLocale, translate } from '@/lib/i18n';
 
 type Ctx = {
@@ -23,11 +23,15 @@ export function LocaleProvider({
 }) {
   const [locale, setLocaleState] = useState<Locale>(initialLocale);
   const pathname = usePathname();
+  const router = useRouter();
 
   const setLocale = useCallback((l: Locale) => {
     setLocaleState(l);
     document.cookie = `${LOCALE_COOKIE}=${l}; path=/; max-age=31536000; samesite=lax`;
-  }, []);
+    // Server components render prose with the cookie locale; without this the page
+    // flips to RTL but keeps the old language's text until a manual reload.
+    router.refresh();
+  }, [router]);
 
   // Apply <html lang/dir> and font family without a reload.
   useEffect(() => {
