@@ -9,6 +9,7 @@
 
 import { MORE_CURRICULUM } from './curriculum-more';
 import { PRIMARY_MORE_CURRICULUM } from './curriculum-primary-more';
+import { PREP_CURRICULUM } from './curriculum-prep';
 
 export type StageId = 'primary' | 'preparatory' | 'secondary';
 export type SubjectId = 'arabic' | 'math' | 'science' | 'english';
@@ -281,6 +282,7 @@ export const CURRICULUM: Record<string, Record<SubjectId, Unit[]>> = {
   ...BASE_CURRICULUM,
   ...MORE_CURRICULUM,
   ...PRIMARY_MORE_CURRICULUM,
+  ...PREP_CURRICULUM,
 };
 
 /** Units for a grade + subject, or an empty list when that grade is not written yet. */
