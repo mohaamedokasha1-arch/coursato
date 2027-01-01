@@ -6,6 +6,7 @@ import { serverLocale, pick } from '@/lib/server-locale';
 import { translate } from '@/lib/i18n';
 import { adultCourses } from '@/data/courses';
 import { STAGES, SUBJECTS } from '@/lib/curriculum';
+import { HomeTutor } from '@/components/tutor/HomeTutor';
 import { kidsUnits } from '@/data/kids-units';
 import { grammarTopics } from '@/data/grammar';
 import { readingMaterials } from '@/data/reading';
@@ -209,7 +210,7 @@ export default async function HomePage() {
       </section>
 
       {/* ── SCHOOL CURRICULUM ────────────────────────────────── */}
-      <section className="border-b border-ink-200/70 bg-ink-50/60 py-12">
+      <section className="scroll-mt-24 border-b border-ink-200/70 bg-ink-50/60 pb-14 pt-16 sm:pt-20">
         <div className="container-x">
           <div className="flex flex-wrap items-end justify-between gap-3">
             <SectionHeading
@@ -247,6 +248,8 @@ export default async function HomePage() {
           </div>
         </div>
       </section>
+
+      <HomeTutor />
 
       {/* ── JOURNEY ──────────────────────────────────────────── */}
       <section className="section">
