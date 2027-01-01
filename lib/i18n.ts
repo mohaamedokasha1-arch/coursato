@@ -122,6 +122,7 @@ export const dict = {
     'home.adultsText':
       'CEFR levels Pre-A1 to C2 with real-world English: interviews, business, travel, academic writing and speaking practice.',
     'home.adultsCta': 'Explore adults path',
+    'nav.curriculum': 'Curriculum',
     'home.popular': 'Popular Courses',
     'home.popularText': 'Complete learning paths built around real outcomes — not just video lists.',
     'home.viewAllCourses': 'View all courses',
@@ -409,6 +410,7 @@ export const dict = {
     'home.adultsTarget': 'مراهقون 13+ والكبار',
     'home.adultsText': 'مستويات CEFR من Pre-A1 لحد C2 بإنجليزي واقعي: مقابلات، بيزنس، سفر، كتابة أكاديمية وتدريب محادثة.',
     'home.adultsCta': 'استكشف مسار الكبار',
+    'nav.curriculum': 'المناهج الدراسية',
     'home.popular': 'الدورات الأكثر طلبًا',
     'home.popularText': 'مسارات تعليمية كاملة مبنية على نتائج حقيقية، مش مجرد قوائم فيديوهات.',
     'home.viewAllCourses': 'كل الدورات',
