@@ -12,6 +12,7 @@ import type { PublicUser } from '@/lib/types';
 
 const mainNav = [
   { key: 'nav.home', href: '/' },
+  { key: 'nav.curriculum', href: '/curriculum' },
   { key: 'nav.kids', href: '/kids' },
   { key: 'nav.adults', href: '/adults' },
   { key: 'nav.courses', href: '/courses' },
