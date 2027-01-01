@@ -7,6 +7,7 @@ import { translate } from '@/lib/i18n';
 import { adultCourses } from '@/data/courses';
 import { STAGES, SUBJECTS } from '@/lib/curriculum';
 import { HomeTutor } from '@/components/tutor/HomeTutor';
+import { Reveal } from '@/components/ui/Reveal';
 import { kidsUnits } from '@/data/kids-units';
 import { grammarTopics } from '@/data/grammar';
 import { readingMaterials } from '@/data/reading';
@@ -226,7 +227,7 @@ export default async function HomePage() {
               {pick(locale, 'Browse the curriculum', 'اتفرج على المناهج')} <ArrowRight className="h-4 w-4 rtl:rotate-180" aria-hidden />
             </Link>
           </div>
-          <div className="mt-8 grid gap-4 sm:grid-cols-3">
+          <Reveal className="mt-8 grid gap-4 sm:grid-cols-3">
             {STAGES.map((stage) => (
               <Link key={stage.id} href={`/curriculum/${stage.id}`} className="card-hover group flex flex-col p-6">
                 <span className="text-[11px] font-extrabold uppercase tracking-wider text-royal-700">
@@ -245,7 +246,7 @@ export default async function HomePage() {
                 </span>
               </Link>
             ))}
-          </div>
+          </Reveal>
         </div>
       </section>
 
