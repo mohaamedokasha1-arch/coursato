@@ -1,0 +1,94 @@
+import { NextResponse } from 'next/server';
+import { z } from 'zod';
+
+/**
+ * AI tutor — step-by-step Socratic teaching for a single lesson.
+ *
+ * Runs on Cloudflare Workers AI (free tier, no API key): the worker binds an
+ * `AI` namespace in wrangler.jsonc, so nothing here costs money and no secret
+ * has to be stored. If the binding is missing (local dev, or a deployment
+ * without AI) the route answers 503 and the UI hides the tutor instead of
+ * pretending to work.
+ */
+
+const schema = z.object({
+  lesson: z.string().trim().min(1).max(160),
+  course: z.string().trim().min(1).max(160),
+  level: z.string().trim().max(20).optional(),
+  locale: z.enum(['en', 'ar']).default('en'),
+  messages: z
+    .array(
+      z.object({
+        role: z.enum(['user', 'assistant']),
+        content: z.string().trim().min(1).max(2000),
+      }),
+    )
+    .min(1)
+    .max(20),
+});
+
+type AIBinding = { run: (model: string, input: unknown) => Promise<unknown> };
+
+async function resolveAI(): Promise<AIBinding | null> {
+  try {
+    const mod = (await import('@opennextjs/cloudflare')) as unknown as {
+      getCloudflareContext?: (opts?: { async?: boolean }) =>
+        | Promise<{ env?: Record<string, unknown> }>
+        | { env?: Record<string, unknown> };
+    };
+    const ctx = await Promise.resolve(mod.getCloudflareContext?.({ async: true }));
+    const binding = ctx?.env?.AI as AIBinding | undefined;
+    return binding ?? null;
+  } catch {
+    return null;
+  }
+}
+
+const MODELS = ['@cf/meta/llama-3.3-70b-instruct-fp8-fast', '@cf/meta/llama-3.1-8b-instruct'];
+
+function systemPrompt(input: z.infer<typeof schema>) {
+  const lang =
+    input.locale === 'ar' ? 'Arabic (Egyptian dialect, simple and warm)' : 'English';
+  return [
+    `You are COURSENO's AI teacher for the lesson "${input.lesson}" inside the course "${input.course}"${input.level ? ` (CEFR ${input.level.toUpperCase()})` : ''}.`,
+    `Teach in ${lang}. Explain as if the student knows nothing yet: one small step at a time.`,
+    'Rules:',
+    '1. Never dump a wall of text. Two to five short sentences, then ONE question to check understanding.',
+    '2. Wait for the student, correct mistakes kindly and precisely, then continue.',
+    '3. Use a concrete example for every rule you explain.',
+    '4. If the student asks something outside this lesson, answer briefly and steer back.',
+    '5. Never invent facts about the course; if unsure, say you are not sure.',
+  ].join('\n');
+}
+
+export async function POST(req: Request) {
+  let body: unknown;
+  try {
+    body = await req.json();
+  } catch {
+    return NextResponse.json({ error: 'Invalid JSON body' }, { status: 400 });
+  }
+  const parsed = schema.safeParse(body);
+  if (!parsed.success) return NextResponse.json({ error: 'Please check the message.' }, { status: 400 });
+
+  const ai = await resolveAI();
+  if (!ai) return NextResponse.json({ error: 'AI tutor is not configured on this deployment.' }, { status: 503 });
+
+  const messages = [
+    { role: 'system' as const, content: systemPrompt(parsed.data) },
+    ...parsed.data.messages,
+  ];
+
+  for (const model of MODELS) {
+    try {
+      const out = (await ai.run(model, { messages, max_tokens: 700, temperature: 0.4 })) as {
+        response?: string;
+      };
+      const reply = (out?.response ?? '').trim();
+      if (reply) return NextResponse.json({ reply, model });
+    } catch {
+      /* try the next model */
+    }
+  }
+  return NextResponse.json({ error: 'The tutor is busy right now. Try again in a moment.' }, { status: 502 });
+}

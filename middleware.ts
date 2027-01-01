@@ -1,6 +1,8 @@
 import { NextResponse, type NextRequest } from 'next/server';
 import { SESSION_COOKIE, homeForRole, readEdgeSession } from '@/lib/session-edge';
 
+const LOCALE_COOKIE = 'courseno_locale';
+
 /**
  * Route protection at the edge.
  *
@@ -54,7 +56,24 @@ const AUTH_PAGES = ['/login', '/register', '/forgot-password', '/reset-password'
 const matches = (pathname: string, prefix: string) => pathname === prefix || pathname.startsWith(`${prefix}/`);
 
 export async function middleware(req: NextRequest) {
-  const { pathname, search } = req.nextUrl;
+  const { search } = req.nextUrl;
+
+  // 0. Real per-language URLs: /ar/... and /en/... carry the locale, set the
+  //    cookie and rewrite to the same page without the prefix. That gives Google
+  //    two crawlable URLs per page (with hreflang) instead of a cookie-only
+  //    preference it can never see.
+  const prefixed = req.nextUrl.pathname.match(/^\/(ar|en)(?=\/|$)(.*)$/);
+  const locale = prefixed ? (prefixed[1] as 'ar' | 'en') : null;
+  const pathname = prefixed ? prefixed[2] || '/' : req.nextUrl.pathname;
+
+  const pass = () => {
+    if (!locale) return NextResponse.next();
+    const url = req.nextUrl.clone();
+    url.pathname = pathname;
+    const res = NextResponse.rewrite(url);
+    res.cookies.set(LOCALE_COOKIE, locale, { path: '/', maxAge: 31536000, sameSite: 'lax' });
+    return res;
+  };
   const token = req.cookies.get(SESSION_COOKIE)?.value;
   const session = await readEdgeSession(token);
 
@@ -72,7 +91,7 @@ export async function middleware(req: NextRequest) {
   const lock = ROLE_LOCKED.find((l) => matches(pathname, l.prefix));
 
   // Public area and no role lock → nothing to guard.
-  if (!needsSession && !lock) return NextResponse.next();
+  if (!needsSession && !lock) return pass();
 
   // 2. Anonymous visitors go to login and are returned here afterwards.
   if (!session) {
@@ -100,7 +119,7 @@ export async function middleware(req: NextRequest) {
     return NextResponse.redirect(url, 307);
   }
 
-  return NextResponse.next();
+  return pass();
 }
 
 export const config = {
