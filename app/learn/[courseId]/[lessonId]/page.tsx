@@ -9,6 +9,7 @@ import { writingBySlug } from '@/data/writing';
 import { conversationBySlug } from '@/data/conversations';
 import { pageMeta } from '@/lib/seo';
 import { TutorChat } from '@/components/tutor/TutorChat';
+import { serverLocale, pick } from '@/lib/server-locale';
 
 type Params = { params: Promise<{ courseId: string; lessonId: string }> };
 
@@ -20,15 +21,17 @@ export async function generateMetadata({ params }: Params) {
     title: lesson ? `${lesson.lesson.title} — ${course!.title}` : 'Lesson',
     description: lesson ? `${lesson.lesson.title}: interactive lesson from ${course!.title}.` : 'COURSENO lesson player.',
     path: `/learn/${courseId}/${lessonId}`,
-    noIndex: true,
+    noIndex: false,
   });
 }
 
 export default async function LessonPage({ params }: Params) {
   const { courseId, lessonId } = await params;
   const user = await currentUser();
-  if (!user) redirect(`/login?next=/learn/${courseId}/${lessonId}`);
-  if (user.role !== 'student') redirect('/dashboard');
+  const locale = await serverLocale();
+  // Lessons are public samples: a visitor can read the whole lesson and ask the
+  // AI teacher, but nothing is saved until they create an account.
+  if (user && user.role !== 'student') redirect('/dashboard');
 
   const course = await getCourseById(courseId);
   if (!course) notFound();
@@ -38,8 +41,10 @@ export default async function LessonPage({ params }: Params) {
   const entry = flat[at];
   const lesson = entry.lesson;
 
-  const p = await getUserProgress(user.id);
-  const doneIds = new Set(p.lessons.filter((l) => l.courseId === course.id && l.status === 'completed').map((l) => l.lessonId));
+  const p = user ? await getUserProgress(user.id) : null;
+  const doneIds = new Set(
+    (p?.lessons ?? []).filter((l) => l.courseId === course.id && l.status === 'completed').map((l) => l.lessonId),
+  );
 
   // Resolve the real content behind the lesson's `ref`.
   let grammar;
@@ -72,6 +77,15 @@ export default async function LessonPage({ params }: Params) {
 
   return (
     <>
+    {!user && (
+      <div className="border-b border-sun-200 bg-sun-50 px-4 py-2 text-center text-[11.5px] font-semibold text-sun-900">
+        {pick(locale, 'Free sample, open to everyone — ', 'عيّنة مجانية مفتوحة للجميع — ')}
+        <a href={`/register?next=/learn/${course.id}/${lesson.id}`} className="underline">
+          {pick(locale, 'create a free account', 'سجّل مجانًا')}
+        </a>{' '}
+        {pick(locale, 'to save your progress and unlock every lesson.', 'عشان تحفظ تقدمك وتفتح كل الدروس.')}
+      </div>
+    )}
     <LessonPlayer
       courseId={course.id}
       courseTitle={course.title}
