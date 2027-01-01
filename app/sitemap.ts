@@ -10,6 +10,7 @@ import { kidsUnits } from '@/data/kids-units';
 import { games } from '@/data/games';
 import { levelGuides } from '@/data/levels';
 import { blogPosts } from '@/data/blog';
+import { STAGES, SUBJECTS, unitsFor } from '@/lib/curriculum';
 
 const base = siteUrl();
 
@@ -30,6 +31,24 @@ export default function sitemap(): MetadataRoute.Sitemap {
     // Lessons — open samples for visitors and crawlers
     ...courses.flatMap((c) =>
       courseLessons(c).map(({ lesson }) => url(`/learn/${c.id}/${lesson.id}`, 0.5, 'monthly')),
+    ),
+    // School curriculum: stage → grade → subject → lesson
+    url('/curriculum', 0.95, 'weekly'),
+    ...STAGES.map((st) => url(`/curriculum/${st.id}`, 0.85, 'weekly')),
+    ...STAGES.flatMap((st) =>
+      st.grades.flatMap((g) => [
+        url(`/curriculum/${st.id}/${g.id}`, 0.8, 'weekly'),
+        ...SUBJECTS.flatMap((sub) => {
+          const units = unitsFor(g.id, sub.id);
+          if (!units.length) return [];
+          return [
+            url(`/curriculum/${st.id}/${g.id}/${sub.id}`, 0.7, 'weekly'),
+            ...units.flatMap((u) =>
+              u.lessons.map((l) => url(`/curriculum/${st.id}/${g.id}/${sub.id}/${l.id}`, 0.6, 'monthly')),
+            ),
+          ];
+        }),
+      ]),
     ),
     // Core public pages
     url('/', 1, 'daily'),
