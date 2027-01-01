@@ -146,10 +146,16 @@ export default async function HomePage() {
               )}
             </p>
             <div className="mt-8 flex flex-wrap items-center gap-3">
-              <Link href="/curriculum" className="btn-primary !bg-white !px-6 !py-3.5 !text-[15px] !text-navy-950 hover:!bg-white/90">
+              <Link
+                href="/curriculum"
+                className="inline-flex items-center gap-2 rounded-xl bg-white px-6 py-3.5 text-[15px] font-extrabold text-navy-950 shadow-lg shadow-black/20 transition hover:bg-royal-50"
+              >
                 {pick(locale, 'Start with your grade', 'ابدأ من صفك')} <ArrowRight className="h-4 w-4 rtl:rotate-180" aria-hidden />
               </Link>
-              <Link href="/courses" className="rounded-xl border border-white/25 px-6 py-3.5 text-[15px] font-bold text-white transition hover:bg-white/10">
+              <Link
+                href="/courses"
+                className="inline-flex items-center rounded-xl border border-white/20 px-6 py-3.5 text-[14px] font-semibold text-white/80 transition hover:border-white/40 hover:text-white"
+              >
                 {pick(locale, 'English courses', 'كورسات الإنجليزي')}
               </Link>
             </div>
@@ -177,7 +183,7 @@ export default async function HomePage() {
                 {pick(locale, 'Place value: tens and units', 'القيمة المكانية: العشرات والآحاد')}
               </p>
               <p className="mt-1 text-[12px] leading-6 text-ink-500">
-                {pick(locale, '14 = one ten and four units.', '١٤ = عشرة واحدة و٤ آحاد.')}
+                {pick(locale, 'Fourteen is one full ten and four extra ones.', 'أربعتاشر يعني عشرة كاملة وأربعة زيادة.')}
               </p>
               <div className="mt-4 space-y-2.5">
                 <div className="ms-auto w-fit max-w-[85%] rounded-2xl rounded-br-sm bg-royal-600 px-3 py-2 text-[12px] leading-6 text-white">
@@ -186,8 +192,8 @@ export default async function HomePage() {
                 <div className="w-fit max-w-[90%] rounded-2xl rounded-bl-sm bg-ink-50 px-3 py-2 text-[12px] leading-6 text-navy-900">
                   {pick(
                     locale,
-                    'Because the 1 counts tens, not units. 14 is one full ten plus four. What does the 1 mean in 17?',
-                    'لأن الواحد بيعدّ عشرات مش آحاد. ١٤ = عشرة كاملة + ٤. والواحد في ١٧ يعني إيه؟',
+                    'Because that digit counts tens, not ones. So in 17, what does the 1 stand for?',
+                    'لأن الرقم ده بيعدّ عشرات مش آحاد. طيب في سبعتاشر، الواحد معناه إيه؟',
                   )}
                 </div>
               </div>
