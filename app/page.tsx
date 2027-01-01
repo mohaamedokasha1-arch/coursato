@@ -227,7 +227,7 @@ export default async function HomePage() {
           </div>
           <div className="mt-8 grid gap-4 sm:grid-cols-3">
             {STAGES.map((stage) => (
-              <Link key={stage.id} href={`/curriculum/${stage.id}`} className="card-hover group flex flex-col p-5">
+              <Link key={stage.id} href={`/curriculum/${stage.id}`} className="card-hover group flex flex-col p-6">
                 <span className="text-[11px] font-extrabold uppercase tracking-wider text-royal-700">
                   {pick(locale, stage.name, stage.nameAr)}
                 </span>
@@ -316,7 +316,7 @@ export default async function HomePage() {
           </div>
           <div className="mt-9 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
             {popular.map((c) => (
-              <Link key={c.id} href={`/courses/${c.slug}`} className="card-hover group flex flex-col p-5">
+              <Link key={c.id} href={`/courses/${c.slug}`} className="card-hover group flex flex-col p-6">
                 <div className="flex items-start justify-between">
                   <span className="grid h-11 w-11 place-items-center rounded-xl bg-royal-50 text-2xl" aria-hidden>{c.emoji}</span>
                   <LevelChip level={c.level} locale={locale} />
@@ -377,7 +377,7 @@ export default async function HomePage() {
           <SectionHeading eyebrow={t('nav.practiceHub')} title={t('home.featuresTitle')} text={t('home.featuresText')} center />
           <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {FEATURES.map((f) => (
-              <Link key={f.href} href={f.href} className="card-hover group p-5">
+              <Link key={f.href} href={f.href} className="card-hover group p-6">
                 <span className="grid h-10 w-10 place-items-center rounded-xl bg-royal-50 text-royal-600 transition group-hover:bg-royal-600 group-hover:text-white">
                   <f.icon className="h-5 w-5" aria-hidden />
                 </span>
@@ -457,7 +457,7 @@ export default async function HomePage() {
           </div>
           <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {featuredLessons.map((f) => (
-              <Link key={f.href} href={f.href} className="card-hover group flex flex-col p-5">
+              <Link key={f.href} href={f.href} className="card-hover group flex flex-col p-6">
                 <div className="flex items-center justify-between">
                   <span className="badge bg-ink-100 text-ink-600">{f.kind}</span>
                   <LevelChip level={f.level} locale={locale} />
