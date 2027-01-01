@@ -1,6 +1,5 @@
 import Link from 'next/link';
-import { ArrowRight, BookOpen, CheckCircle2, Gamepad2, Headphones, Languages, Mic, PenLine, Sparkles, Star, Trophy } from 'lucide-react';
-import { HeroArt } from '@/components/brand/HeroArt';
+import { ArrowRight, BookOpen, CheckCircle2, Gamepad2, Headphones, Languages, Mic, PenLine, Sparkles, Star } from 'lucide-react';
 import { Coco } from '@/components/brand/Coco';
 import { Badge, LevelChip, ProgressBar, SectionHeading } from '@/components/ui';
 import { serverLocale, pick } from '@/lib/server-locale';
@@ -128,53 +127,76 @@ export default async function HomePage() {
   return (
     <>
       {/* ── HERO ─────────────────────────────────────────────── */}
-      <section className="relative overflow-hidden border-b border-ink-200/70 bg-gradient-to-b from-royal-50/60 via-white to-white">
-        <div className="pointer-events-none absolute inset-0 bg-grid opacity-60 [mask-image:radial-gradient(ellipse_at_top_left,black,transparent_70%)]" aria-hidden />
-        <div className="container-x relative grid items-center gap-10 py-14 lg:grid-cols-[1.05fr_1fr] lg:py-20">
+      <section className="relative overflow-hidden border-b border-ink-200/70 bg-navy-950">
+        <div className="pointer-events-none absolute inset-0 opacity-40 [background:radial-gradient(60%_60%_at_80%_10%,#1d4ed8_0%,transparent_60%),radial-gradient(50%_50%_at_10%_90%,#0e7490_0%,transparent_60%)]" aria-hidden />
+        <div className="container-x relative grid items-center gap-12 py-16 lg:grid-cols-[1.02fr_1fr] lg:py-24">
           <div className="animate-pop">
-            <Badge tone="royal" className="!px-3 !py-1.5">
+            <span className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3 py-1.5 text-[11.5px] font-bold text-white/85">
               <Sparkles className="h-3.5 w-3.5" aria-hidden />
-              {t('home.heroBadge')}
-            </Badge>
-            <h1 className="mt-5 text-[34px] font-extrabold leading-[1.08] tracking-tight text-navy-950 sm:text-[46px] lg:text-[54px]">
-              {t('home.heroTitle')}
+              {pick(locale, 'Primary to secondary — every subject, free', 'من الابتدائي للثانوي — كل المواد، مجانًا')}
+            </span>
+            <h1 className="mt-6 font-display text-[36px] font-extrabold leading-[1.08] tracking-tight text-white sm:text-[48px] lg:text-[58px]">
+              {pick(locale, 'Understand the lesson. Not just read it.', 'افهم الدرس. مش تقراه وخلاص.')}
             </h1>
-            <p className="mt-5 max-w-xl text-[15px] leading-7 text-ink-600 sm:text-[17px] sm:leading-8">{t('home.heroText')}</p>
-            <div className="mt-7 flex flex-wrap items-center gap-3">
-              <Link href="/register" className="btn-primary !px-6 !py-3.5 !text-[15px]">
-                {t('home.startLearning')} <ArrowRight className="h-4 w-4 rtl:rotate-180" aria-hidden />
+            <p className="mt-5 max-w-xl text-[15px] leading-7 text-white/70 sm:text-[17px] sm:leading-8">
+              {pick(
+                locale,
+                'Arabic, maths, science and English for every grade — each lesson explained step by step, with a teacher that answers your questions whenever you ask.',
+                'عربي ورياضيات وعلوم وإنجليزي لكل الصفوف — كل درس مشروح خطوة بخطوة، ومدرس يجاوب على أسئلتك في أي وقت.',
+              )}
+            </p>
+            <div className="mt-8 flex flex-wrap items-center gap-3">
+              <Link href="/curriculum" className="btn-primary !bg-white !px-6 !py-3.5 !text-[15px] !text-navy-950 hover:!bg-white/90">
+                {pick(locale, 'Start with your grade', 'ابدأ من صفك')} <ArrowRight className="h-4 w-4 rtl:rotate-180" aria-hidden />
               </Link>
-              <Link href="/courses" className="btn-secondary !px-6 !py-3.5 !text-[15px]">
-                {t('home.exploreCourses')}
+              <Link href="/courses" className="rounded-xl border border-white/25 px-6 py-3.5 text-[15px] font-bold text-white transition hover:bg-white/10">
+                {pick(locale, 'English courses', 'كورسات الإنجليزي')}
               </Link>
             </div>
-            <ul className="mt-7 flex flex-wrap gap-x-6 gap-y-2">
-              {[t('home.trustFree'), t('home.trustBilingual'), t('home.trustLevel')].map((label) => (
-                <li key={label} className="flex items-center gap-1.5 text-[12.5px] font-semibold text-ink-600">
-                  <CheckCircle2 className="h-4 w-4 text-mint-600" aria-hidden /> {label}
+            <ul className="mt-8 flex flex-wrap gap-x-6 gap-y-2 text-[12.5px] font-semibold text-white/70">
+              {[
+                pick(locale, 'Free, no card', 'مجاني بدون بطاقة'),
+                pick(locale, 'Arabic and English', 'عربي وإنجليزي'),
+                pick(locale, 'AI teacher in every lesson', 'مدرس ذكي في كل درس'),
+              ].map((label) => (
+                <li key={label} className="flex items-center gap-1.5">
+                  <CheckCircle2 className="h-4 w-4 text-mint-400" aria-hidden /> {label}
                 </li>
               ))}
             </ul>
-            <div className="mt-8 flex items-center gap-3 rounded-2xl border border-ink-200/70 bg-white/80 p-3 shadow-card backdrop-blur-sm sm:max-w-md">
-              <div className="flex -space-x-2 rtl:space-x-reverse">
-                {['S', 'O', 'N', 'Y'].map((c, i) => (
-                  <span key={c} className={`grid h-8 w-8 place-items-center rounded-full border-2 border-white text-[11px] font-extrabold text-white ${['bg-royal-600', 'bg-mint-500', 'bg-grape-500', 'bg-coral-500'][i]}`}>
-                    {c}
-                  </span>
-                ))}
-              </div>
-              <p className="text-[12px] leading-5 text-ink-600">
-                <span className="font-bold text-navy-900">{locale === 'ar' ? '٧ مستويات CEFR' : '7 CEFR levels'}</span> ·{' '}
-                {locale === 'ar' ? 'من ما قبل A1 لحد C2' : 'Pre-A1 to C2'} ·{' '}
-                <span className="font-bold text-navy-900">{locale === 'ar' ? 'شرح بالعربي' : 'Arabic explanations'}</span>
-              </p>
-            </div>
           </div>
+
+          {/* The product, shown as itself: a lesson and the teacher answering. */}
           <div className="relative">
-            <HeroArt className="mx-auto w-full max-w-[560px] drop-shadow-[0_30px_60px_rgba(20,39,68,0.12)]" />
-            <div className="absolute -bottom-2 start-4 hidden items-center gap-2 rounded-2xl border border-ink-200 bg-white px-3 py-2 shadow-card sm:flex">
-              <Trophy className="h-4 w-4 text-sun-500" aria-hidden />
-              <span className="text-[11.5px] font-bold text-navy-900">{locale === 'ar' ? 'شهادات قابلة للتحقق' : 'Verifiable certificates'}</span>
+            <div className="rounded-3xl border border-white/15 bg-white/95 p-4 shadow-2xl backdrop-blur sm:p-5">
+              <div className="flex items-center justify-between text-[11px] font-bold text-ink-500">
+                <span>{pick(locale, 'Grade 1 · Maths', 'الأول الابتدائي · رياضيات')}</span>
+                <span className="rounded-full bg-mint-50 px-2 py-0.5 text-mint-700">{pick(locale, 'Lesson 1 of 3', 'درس ١ من ٣')}</span>
+              </div>
+              <p className="mt-2 font-display text-[17px] font-extrabold text-navy-950">
+                {pick(locale, 'Place value: tens and units', 'القيمة المكانية: العشرات والآحاد')}
+              </p>
+              <p className="mt-1 text-[12px] leading-6 text-ink-500">
+                {pick(locale, '14 = one ten and four units.', '١٤ = عشرة واحدة و٤ آحاد.')}
+              </p>
+              <div className="mt-4 space-y-2.5">
+                <div className="ms-auto w-fit max-w-[85%] rounded-2xl rounded-br-sm bg-royal-600 px-3 py-2 text-[12px] leading-6 text-white">
+                  {pick(locale, 'Why is the 1 before the 4?', 'ليه الواحد قبل الأربعة؟')}
+                </div>
+                <div className="w-fit max-w-[90%] rounded-2xl rounded-bl-sm bg-ink-50 px-3 py-2 text-[12px] leading-6 text-navy-900">
+                  {pick(
+                    locale,
+                    'Because the 1 counts tens, not units. 14 is one full ten plus four. What does the 1 mean in 17?',
+                    'لأن الواحد بيعدّ عشرات مش آحاد. ١٤ = عشرة كاملة + ٤. والواحد في ١٧ يعني إيه؟',
+                  )}
+                </div>
+              </div>
+              <div className="mt-4 flex items-center gap-2 rounded-xl border border-ink-200 px-3 py-2">
+                <span className="text-[11.5px] text-ink-400">{pick(locale, 'Ask anything about this lesson…', 'اسأل أي حاجة في الدرس ده…')}</span>
+                <span className="ms-auto grid h-7 w-7 place-items-center rounded-lg bg-navy-950 text-white">
+                  <ArrowRight className="h-3.5 w-3.5 rtl:rotate-180" aria-hidden />
+                </span>
+              </div>
             </div>
           </div>
         </div>
