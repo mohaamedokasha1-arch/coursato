@@ -6,6 +6,7 @@ import { Badge, LevelChip, ProgressBar, SectionHeading } from '@/components/ui';
 import { serverLocale, pick } from '@/lib/server-locale';
 import { translate } from '@/lib/i18n';
 import { adultCourses } from '@/data/courses';
+import { STAGES, SUBJECTS } from '@/lib/curriculum';
 import { kidsUnits } from '@/data/kids-units';
 import { grammarTopics } from '@/data/grammar';
 import { readingMaterials } from '@/data/reading';
@@ -175,6 +176,46 @@ export default async function HomePage() {
               <Trophy className="h-4 w-4 text-sun-500" aria-hidden />
               <span className="text-[11.5px] font-bold text-navy-900">{locale === 'ar' ? 'شهادات قابلة للتحقق' : 'Verifiable certificates'}</span>
             </div>
+          </div>
+        </div>
+      </section>
+
+      {/* ── SCHOOL CURRICULUM ────────────────────────────────── */}
+      <section className="border-b border-ink-200/70 bg-ink-50/60 py-12">
+        <div className="container-x">
+          <div className="flex flex-wrap items-end justify-between gap-3">
+            <SectionHeading
+              eyebrow={pick(locale, 'School curriculum', 'المناهج الدراسية')}
+              title={pick(locale, 'All stages, all subjects, with an AI teacher', 'كل المراحل وكل المواد، مع مدرس ذكي')}
+              text={pick(
+                locale,
+                'Primary, preparatory and secondary: Arabic, maths, science and English. Every lesson ends with a teacher that explains it again, step by step.',
+                'ابتدائي وإعدادي وثانوي: عربي ورياضيات وعلوم وإنجليزي. كل درس في آخره مدرس يشرحه تاني خطوة بخطوة.',
+              )}
+            />
+            <Link href="/curriculum" className="btn-secondary">
+              {pick(locale, 'Browse the curriculum', 'اتفرج على المناهج')} <ArrowRight className="h-4 w-4 rtl:rotate-180" aria-hidden />
+            </Link>
+          </div>
+          <div className="mt-8 grid gap-4 sm:grid-cols-3">
+            {STAGES.map((stage) => (
+              <Link key={stage.id} href={`/curriculum/${stage.id}`} className="card-hover group flex flex-col p-5">
+                <span className="text-[11px] font-extrabold uppercase tracking-wider text-royal-700">
+                  {pick(locale, stage.name, stage.nameAr)}
+                </span>
+                <span className="mt-2 text-[13.5px] font-bold text-navy-950 group-hover:text-royal-700">
+                  {stage.grades.map((g) => pick(locale, g.label, g.labelAr)).slice(0, 3).join(' · ')}
+                  {stage.grades.length > 3 ? ' …' : ''}
+                </span>
+                <span className="mt-3 flex flex-wrap gap-1.5">
+                  {SUBJECTS.map((sub) => (
+                    <span key={sub.id} className={`rounded-full px-2 py-0.5 text-[10.5px] font-bold ${sub.tint}`}>
+                      {pick(locale, sub.name, sub.nameAr)}
+                    </span>
+                  ))}
+                </span>
+              </Link>
+            ))}
           </div>
         </div>
       </section>
