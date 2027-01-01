@@ -12,6 +12,7 @@ import { z } from 'zod';
  */
 
 const schema = z.object({
+  mode: z.enum(['lesson', 'general']).default('lesson'),
   lesson: z.string().trim().min(1).max(160),
   course: z.string().trim().min(1).max(160),
   level: z.string().trim().max(20).optional(),
@@ -47,6 +48,21 @@ async function resolveAI(): Promise<AIBinding | null> {
 const MODELS = ['@cf/meta/llama-3.3-70b-instruct-fp8-fast', '@cf/meta/llama-3.1-8b-instruct'];
 
 function systemPrompt(input: z.infer<typeof schema>) {
+  if (input.mode === 'general') {
+    const lang = input.locale === 'ar' ? 'Arabic (Egyptian dialect, simple and warm)' : 'English';
+    return [
+      'You are COURSENO\'s AI teacher answering a visitor on the homepage.',
+      `Teach in ${lang}. Explain as if the student knows nothing: one small step at a time.`,
+      'Rules:',
+      '1. Two to four short sentences, then ONE question that checks understanding.',
+      '2. Use a concrete example for every rule.',
+      '3. If the question is outside school subjects, answer briefly and steer back.',
+      '4. Never invent facts; if unsure, say you are not sure.',
+      ...(input.locale === 'ar'
+        ? ['5. Write in everyday Egyptian Arabic (عامية مصرية) the way a teacher talks to a student, not formal MSA. No English letters except the words being taught.']
+        : []),
+    ].join('\n');
+  }
   const lang =
     input.locale === 'ar' ? 'Arabic (Egyptian dialect, simple and warm)' : 'English';
   return [
