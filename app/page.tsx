@@ -209,7 +209,7 @@ export default async function HomePage() {
       </section>
 
       {/* ── SCHOOL CURRICULUM ────────────────────────────────── */}
-      <section className="border-b border-ink-200/70 bg-ink-50/60 py-12">
+      <section className="scroll-mt-24 border-b border-ink-200/70 bg-ink-50/60 pb-14 pt-16 sm:pt-20">
         <div className="container-x">
           <div className="flex flex-wrap items-end justify-between gap-3">
             <SectionHeading
