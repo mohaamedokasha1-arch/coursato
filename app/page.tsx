@@ -107,7 +107,7 @@ export default async function HomePage() {
   const locale = await serverLocale();
   const t = (k: string, p?: Record<string, string | number>) => translate(locale, k, p);
 
-  const popular = adultCourses;
+  const popular = adultCourses.filter((c) => c.featured).slice(0, 4);
   const featuredLessons = [
     { href: '/practice/grammar/present-perfect', title: 'Present Perfect', titleAr: 'المضارع التام', level: 'b1', meta: `${grammarTopics.find((g) => g.slug === 'present-perfect')?.exercises.questions.length ?? 6} exercises`, kind: 'Grammar' },
     { href: '/practice/conversation/job-interview', title: 'Job Interview', titleAr: 'مقابلة عمل', level: 'b1', meta: `${conversationScenarios.find((c) => c.slug === 'job-interview')?.turns.length ?? 3} branching turns`, kind: 'Conversation' },
@@ -240,7 +240,7 @@ export default async function HomePage() {
       <section className="section border-y border-ink-200/70 bg-ink-50/60">
         <div className="container-x">
           <div className="flex flex-wrap items-end justify-between gap-4">
-            <SectionHeading eyebrow={t('nav.courses')} title={pick(locale, 'All courses', 'كل الكورسات')} text={t('home.popularText')} />
+            <SectionHeading eyebrow={t('nav.courses')} title={t('home.popular')} text={t('home.popularText')} />
             <Link href="/courses" className="btn-secondary">
               {t('home.viewAllCourses')} <ArrowRight className="h-4 w-4 rtl:rotate-180" aria-hidden />
             </Link>
