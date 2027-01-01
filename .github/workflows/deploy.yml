@@ -33,3 +33,10 @@ jobs:
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: 47d1763e82faf682a27b0fd789051902
+
+      - name: Submit sitemap URLs to IndexNow (Bing)
+        run: |
+          curl -sS https://courseno.mohaamedokasha1.workers.dev/sitemap.xml -o sitemap.xml
+          URLS=$(grep -o '<loc>[^<]*' sitemap.xml | sed 's/<loc>//' | jq -R . | jq -s .)
+          jq -n --argjson urls "$URLS" '{host:"courseno.mohaamedokasha1.workers.dev", key:"6cb52bad474f4fedbe83396662454443", keyLocation:"https://courseno.mohaamedokasha1.workers.dev/6cb52bad474f4fedbe83396662454443.txt", urlList:$urls}' > indexnow.json
+          curl -sS -o /dev/null -w "IndexNow HTTP %{http_code}\n" -X POST https://api.indexnow.org/indexnow -H 'Content-Type: application/json; charset=utf-8' --data-binary @indexnow.json
