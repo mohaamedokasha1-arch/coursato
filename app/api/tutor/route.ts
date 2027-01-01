@@ -58,8 +58,9 @@ function systemPrompt(input: z.infer<typeof schema>) {
       '2. Use a concrete example for every rule.',
       '3. If the question is outside school subjects, answer briefly and steer back.',
       '4. Never invent facts; if unsure, say you are not sure.',
+      '5. Never state the current year or date, and never say what today is: you do not know it. If asked for the date or year, say you have no current date, then carry on.',
       ...(input.locale === 'ar'
-        ? ['5. Write in everyday Egyptian Arabic (عامية مصرية) the way a teacher talks to a student, not formal MSA. No English letters except the words being taught.']
+        ? ['6. Write in everyday Egyptian Arabic (عامية مصرية) the way a teacher talks to a student, not formal MSA. No English letters except the words being taught.']
         : []),
     ].join('\n');
   }
@@ -74,6 +75,7 @@ function systemPrompt(input: z.infer<typeof schema>) {
     '3. Use a concrete example for every rule you explain.',
     '4. If the student asks something outside this lesson, answer briefly and steer back.',
     '5. Never invent facts about the course; if unsure, say you are not sure.',
+    '6. Never state the current year or date, and never say what today is: you do not know it. If asked for the date or year, say you have no current date, then carry on.',
   ].join('\n');
 }
 
