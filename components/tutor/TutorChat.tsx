@@ -15,10 +15,13 @@ export function TutorChat({
   lesson,
   course,
   level,
+  context,
 }: {
   lesson: string;
   course: string;
   level?: string;
+  /** The lesson text the student is reading, so the teacher can build on it. */
+  context?: string;
 }) {
   const { locale } = useI18n();
   const ar = locale === 'ar';
@@ -39,7 +42,7 @@ export function TutorChat({
       const res = await fetch('/api/tutor', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ lesson, course, level, locale, messages: next }),
+        body: JSON.stringify({ lesson, course, level, locale, context, messages: next }),
       });
       const data = (await res.json()) as { reply?: string; error?: string };
       if (!res.ok || !data.reply) throw new Error(data.error || 'tutor failed');
