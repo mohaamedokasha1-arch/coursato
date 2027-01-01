@@ -13,6 +13,7 @@ import { z } from 'zod';
 
 const schema = z.object({
   mode: z.enum(['lesson', 'general']).default('lesson'),
+  context: z.string().max(4000).optional(),
   lesson: z.string().trim().min(1).max(160),
   course: z.string().trim().min(1).max(160),
   level: z.string().trim().max(20).optional(),
@@ -76,6 +77,8 @@ function systemPrompt(input: z.infer<typeof schema>) {
     '4. If the student asks something outside this lesson, answer briefly and steer back.',
     '5. Never invent facts about the course; if unsure, say you are not sure.',
     '6. Never state the current year or date, and never say what today is: you do not know it. If asked for the date or year, say you have no current date, then carry on.',
+    '7. The lesson text the student is reading is given at the end. Build on it: explain the idea behind it, add one fresh example, and connect your answer to it. Never just repeat the text.',
+    ...(input.context ? [`Lesson text the student is reading:\n${input.context}`] : []),
   ].join('\n');
 }
 
