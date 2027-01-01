@@ -40,8 +40,6 @@ const KIND_LABEL: Record<string, { en: string; ar: string }> = {
   custom: { en: 'Lesson', ar: 'درس' },
 };
 
-const LEVEL_ORDER = ['pre-a1', 'a1', 'a2', 'b1', 'b2', 'c1', 'c2'];
-
 export default async function CourseDetail({ params }: Params) {
   const { slug } = await params;
   const all = await getAllCourses();
@@ -167,27 +165,6 @@ export default async function CourseDetail({ params }: Params) {
                 </details>
               ))}
             </div>
-          </section>
-
-          <section aria-labelledby="related-courses" className="mt-12">
-            <h2 id="related-courses" className="font-display text-xl font-extrabold text-navy-950">{pick(locale, 'Other courses', 'كورسات تانية')}</h2>
-            <div className="mt-4 grid gap-3 sm:grid-cols-3">
-              {all
-                .filter((c) => c.slug !== course.slug)
-                .map((c) => ({ c, d: (c.audience === course.audience ? 0 : 10) + Math.abs(LEVEL_ORDER.indexOf(c.level) - LEVEL_ORDER.indexOf(course.level)) }))
-                .sort((a, b) => a.d - b.d)
-                .slice(0, 3)
-                .map(({ c }) => (
-                  <Link key={c.id} href={`/courses/${c.slug}`} className="card-hover group flex flex-col p-4">
-                    <span className="text-[10px] font-extrabold uppercase tracking-wider text-ink-400">{c.level}</span>
-                    <span className="mt-1 text-[13.5px] font-bold leading-snug text-navy-950 group-hover:text-royal-700">{pick(locale, c.title, c.titleAr)}</span>
-                    <span className="mt-1 line-clamp-2 text-[11.5px] leading-5 text-ink-500">{pick(locale, c.tagline, c.taglineAr)}</span>
-                  </Link>
-                ))}
-            </div>
-            <Link href="/courses" className="mt-4 inline-flex text-[12px] font-bold text-royal-700 hover:underline">
-              {pick(locale, 'See all courses', 'شوف كل الكورسات')} →
-            </Link>
           </section>
         </div>
 
