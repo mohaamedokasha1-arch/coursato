@@ -8,7 +8,7 @@ import type { Role, StoredUser } from '@/lib/types';
 import { newId } from '@/lib/db/local';
 
 const schema = z.object({
-  name: z.string().trim().min(2).max(80),
+  name: z.string().trim().min(2).max(80).optional(),
   email: z.string().trim().email().max(160),
   password: z.string().min(8).max(200),
   role: z.enum(['student', 'parent', 'instructor']).default('student'),
@@ -30,6 +30,11 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: 'Please check the form fields.', issues: parsed.error.flatten().fieldErrors }, { status: 400 });
   }
   const data = parsed.data;
+  const isKidAccount = data.role === 'student' && data.audience === 'kids';
+  // A child account is created from the child's own name; the adult name field
+  // does not exist on that form, so it must not be required.
+  const displayName = data.name?.trim() || (isKidAccount ? data.childName?.trim() : undefined);
+  if (!displayName) return NextResponse.json({ error: 'Please add a name.' }, { status: 400 });
   const issues = passwordIssues(data.password);
   if (issues.length) return NextResponse.json({ error: `Password needs: ${issues.join(', ')}` }, { status: 400 });
 
@@ -63,7 +68,7 @@ export async function POST(req: Request) {
 
   const user: StoredUser = {
     id,
-    name: data.role === 'student' && data.audience === 'kids' ? data.childName! : data.name,
+    name: displayName,
     email: data.email.toLowerCase(),
     passwordHash,
     role: data.role as Role,
