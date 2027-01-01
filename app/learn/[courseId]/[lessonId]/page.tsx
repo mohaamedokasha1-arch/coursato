@@ -8,6 +8,7 @@ import { listeningBySlug } from '@/data/listening';
 import { writingBySlug } from '@/data/writing';
 import { conversationBySlug } from '@/data/conversations';
 import { pageMeta } from '@/lib/seo';
+import { TutorChat } from '@/components/tutor/TutorChat';
 
 type Params = { params: Promise<{ courseId: string; lessonId: string }> };
 
@@ -70,6 +71,7 @@ export default async function LessonPage({ params }: Params) {
   }
 
   return (
+    <>
     <LessonPlayer
       courseId={course.id}
       courseTitle={course.title}
@@ -90,5 +92,9 @@ export default async function LessonPage({ params }: Params) {
       conversation={conversation}
       kidMode={course.audience === 'kids'}
     />
+    <div className="container-x pb-12">
+      <TutorChat lesson={lesson.title} course={course.title} level={course.level} />
+    </div>
+    </>
   );
 }
