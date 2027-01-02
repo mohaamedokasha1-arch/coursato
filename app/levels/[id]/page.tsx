@@ -18,7 +18,7 @@ export async function generateMetadata({ params }: Params) {
   const { id } = await params;
   const l = levelGuides.find((x) => x.id === id);
   if (!l) return pageMeta({ title: 'Level', description: 'CEFR level guide', path: `/levels/${id}`, noIndex: true });
-  return pageMeta({ title: `${l.title} — What You Learn at This Level`, description: `${l.subtitle}. ${l.canDo.join('. ')}. Grammar: ${l.grammar.join(', ')}.`, path: `/levels/${l.id}` });
+  return pageMeta({ title: `مستوى ${l.title} في الإنجليزي — إيه اللي بتتعلمه وقواعد المستوى`, description: `${l.subtitle}. ${l.canDo.join('. ')}. قواعد المستوى: ${l.grammar.join(', ')}. ادرس المستوى ده بالعربي على كورسينو مجانًا.`, path: `/levels/${l.id}` });
 }
 
 export default async function LevelDetail({ params }: Params) {
