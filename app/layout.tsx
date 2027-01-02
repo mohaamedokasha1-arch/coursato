@@ -14,19 +14,19 @@ import { siteUrl } from '@/lib/seo';
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl()),
   title: {
-    default: 'COURSENO — English Learning Academy | Learn More. Speak Better. Go Further.',
-    template: '%s · COURSENO',
+    default: 'كورسينو | تعلّم الإنجليزي خطوة بخطوة — منصة إنجليزي مجانية بالعربي',
+    template: '%s · كورسينو',
   },
   description:
-    'COURSENO is a bilingual English learning academy for kids, teens and adults. Interactive lessons, CEFR levels Pre-A1 to C2, grammar and vocabulary academies, conversation practice and certificates.',
+    'كورسينو منصة إنجليزي مجانية بالعربي للطلبة والكبار: دروس تفاعلية، قواعد وكلمات، محادثة، اختبار تحديد مستوى، وشهادة بعد كل مستوى — من A1 لـ C2.',
   applicationName: 'COURSENO',
-  keywords: ['English learning', 'learn English', 'تعلم الإنجليزية', 'CEFR', 'kids English', 'English academy', 'كورسينو'],
+  keywords: ['تعلم الإنجليزية', 'دروس إنجليزي مجانية', 'شرح قواعد إنجليزي بالعربي', 'إنجليزي ثانوية عامة', 'إنجليزي للكبار', 'كورسينو', 'English learning', 'learn English', 'CEFR'],
   authors: [{ name: 'COURSENO' }],
   openGraph: {
     type: 'website',
     siteName: 'COURSENO',
-    title: 'COURSENO — Learn More. Speak Better. Go Further.',
-    description: 'A complete bilingual English academy for kids, teens and adults.',
+    title: 'كورسينو | تعلّم الإنجليزي خطوة بخطوة',
+    description: 'منصة إنجليزي مجانية بالعربي: دروس وقواعد وكلمات ومحادثة واختبار مستوى.',
     images: [{ url: '/opengraph-image', width: 1200, height: 630, alt: 'COURSENO English Learning Academy' }],
   },
   twitter: { card: 'summary_large_image', title: 'COURSENO', description: 'Learn More. Speak Better. Go Further.' },
