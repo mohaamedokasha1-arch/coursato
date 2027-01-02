@@ -18,9 +18,10 @@ export async function generateMetadata({ params }: Params) {
   const { slug } = await params;
   const topic = grammarBySlug[slug];
   if (!topic) return pageMeta({ title: 'Grammar topic not found', description: 'This grammar topic does not exist.', path: `/practice/grammar/${slug}`, noIndex: true });
+  const arName = topic.titleAr || topic.title;
   return pageMeta({
-    title: `${topic.title} — English Grammar with Arabic Explanation`,
-    description: `${topic.summary} Learn ${topic.title.toLowerCase()} in English and Arabic with rules, examples, common mistakes and practice exercises.`,
+    title: `${arName} — شرح ${topic.title} بالعربي مع تمارين | كورسينو`,
+    description: `${topic.summaryAr || topic.summary} شرح ${topic.title} بالعربي خطوة بخطوة: القواعد والأمثلة والأخطاء الشائعة، مع تمارين تفاعلية مجانية على كورسينو — تعلّم الإنجليزي خطوة بخطوة.`,
     path: `/practice/grammar/${slug}`,
   });
 }
