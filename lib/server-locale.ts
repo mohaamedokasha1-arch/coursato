@@ -4,7 +4,7 @@ import { LOCALE_COOKIE, Locale, isLocale } from '@/lib/i18n';
 export { LOCALE_COOKIE };
 
 export function ensureLocale(v: string | undefined | null): Locale {
-  return isLocale(v) ? v : 'en';
+  return isLocale(v) ? v : 'ar';
 }
 
 /** Server-side locale read — used by server components that render prose. */
