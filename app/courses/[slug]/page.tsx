@@ -19,7 +19,7 @@ export async function generateMetadata({ params }: Params) {
   const course = (await getAllCourses()).find((c) => c.slug === slug);
   if (!course) return pageMeta({ title: 'Course not found', description: 'Course not found', path: `/courses/${slug}`, noIndex: true });
   return pageMeta({
-    title: `كورس ${course.title} (${course.level.toUpperCase()}) — تعلّم الإنجليزي بالعربي مع تمارين | كورسينو`,
+    title: `كورس ${course.title} (${course.level.toUpperCase()}) — تعلّم الإنجليزي بالعربي مع تمارين`,
     description: `${course.tagline} ${course.description} كورس ${course.title} على كورسينو: دروس تفاعلية وشرح بالعربي وتمارين، مجانًا.`,
     path: `/courses/${course.slug}`,
     type: 'article',
