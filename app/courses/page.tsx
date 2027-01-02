@@ -8,8 +8,8 @@ import { serverLocale, pick } from '@/lib/server-locale';
 import { pageMeta } from '@/lib/seo';
 
 export const metadata = pageMeta({
-  title: 'Courses — School curriculum Grade 1-12 plus English Pre-A1 to C2',
-  description: 'Browse every COURSENO course: CEFR paths from Pre-A1 to C2, plus Interview English, Business English, Travel, Programming, Customer Service, Presentations and Academic English.',
+  title: 'كورسات إنجليزي مجانية بالعربي — من الابتدائي للثانوي ومن A1 لـ C2',
+  description: 'كل كورسات كورسينو: مسارات CEFR من A1 لـ C2، ومناهج المدرسة من الأول الابتدائي للثالث الثانوي، وكورسات مقابلات وشغل وسفر وبرمجة — مجانًا وبالعربي.',
   path: '/courses',
 });
 
