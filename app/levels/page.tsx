@@ -6,8 +6,8 @@ import { serverLocale, pick } from '@/lib/server-locale';
 import { pageMeta } from '@/lib/seo';
 
 export const metadata = pageMeta({
-  title: 'CEFR Levels Explained — Pre-A1 to C2',
-  description: 'What each CEFR level actually means for English: what you can do, the grammar you cover, vocabulary size, study hours and the matching COURSENO course.',
+  title: 'مستويات الإنجليزي من A1 لـ C2 بالعربي — إيه معنى كل مستوى',
+  description: 'شرح مستويات الإنجليزي CEFR بالعربي: إيه اللي تقدر تعمله في كل مستوى، القواعد اللي بتتغطى، عدد الكلمات، ساعات الدراسة، والكورس المناسب على كورسينو.',
   path: '/levels',
 });
 
