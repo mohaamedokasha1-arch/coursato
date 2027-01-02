@@ -19,9 +19,9 @@ import { games } from '@/data/games';
 import { pageMeta } from '@/lib/seo';
 
 export const metadata = pageMeta({
-  title: 'COURSENO — English Learning Academy for Kids and Adults',
+  title: 'كورسينو | تعلّم الإنجليزي خطوة بخطوة — دروس وتمارين إنجليزي مجانية بالعربي',
   description:
-    'Learn English with COURSENO: interactive lessons, CEFR levels Pre-A1 to C2, grammar and vocabulary academies, conversation practice, games for kids and verifiable certificates. Bilingual English & Arabic.',
+    'كورسينو (COURSENO) منصة إنجليزي مجانية بالعربي: دروس تفاعلية، قواعد وكلمات، محادثة، اختبار تحديد مستوى، وشهادة بعد كل مستوى — من الابتدائي للثانوي وللكبار، من A1 لـ C2.',
   path: '/',
 });
 
